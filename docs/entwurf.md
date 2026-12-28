@@ -5,8 +5,8 @@ Stand: 28.12.2026
 ## Wofür
 
 Eine eigene Windows-App für automatische Klicks, aufgezeichnete Makros, Bilderkennung und kleine
-Skripte. Sie ist kostenlos und quelloffen. Alles bleibt auf dem PC: kein Konto, kein Netz, keine
-Telemetrie.
+Skripte. Sie ist kostenlos und quelloffen. Alles bleibt auf dem PC: kein Konto, keine
+Telemetrie, und ins Netz geht die App nur auf Knopfdruck für Updates.
 
 Anregung war die öffentliche Funktionsliste von „AutoClick Pro“ auf Steam. Name, Oberfläche und Code
 sind eigenständig.
@@ -24,7 +24,7 @@ sind eigenständig.
 - **Bedienung:** Hotkey (Taste oder Maustaste) je Profil, dazu Aufnahme, Pause, Bild aufnehmen und
   Not-Stopp; Tray.
 
-Seit 0.2 gibt es die App auch auf Englisch.
+Seit 0.2 gibt es die App auch auf Englisch, seit 0.3 mit Updates auf Knopfdruck.
 
 Später: Controller, App-Profile, Textkürzel, Linux/SteamOS, Installer mit Signatur, weitere Sprachen.
 
@@ -56,11 +56,18 @@ Anti-Cheat umgehen. Simulierte Eingaben sind als solche erkennbar, und das bleib
 | `core.rs` | Läufe starten und stoppen, Aufnahme, Bildsuche, Status melden |
 | `screen.rs` | Bildschirm lesen, Bild suchen |
 | `overlay.rs` | Bereich, Punkt oder Farbe auf dem eingefrorenen Bildschirm wählen |
+| `update.rs` | Neue Version bei GitHub finden und die eigene Datei austauschen |
 
 Entscheidungen:
 
 - Beide Sprachen stehen an jeder Stelle nebeneinander: `t("deutsch", "english")`. So fehlt nie eine
   Übersetzung, und man sieht beim Lesen, was dort steht. Skriptbefehle sind in beiden Sprachen gleich.
+- Rot zeigt, was ausgewählt ist, Gelb, was gerade läuft. Der Startknopf ist weiß, damit der Not-Stopp
+  der einzige große rote Knopf bleibt.
+- Ein Update holt die `klickwerk.exe` der neuesten Veröffentlichung. Windows überschreibt kein laufendes
+  Programm, lässt es aber umbenennen: Die alte Datei heißt kurz `klickwerk.old.exe` und verschwindet
+  beim nächsten Start. Jede Veröffentlichung braucht deshalb eine Datei namens `klickwerk.exe` und eine
+  Marke wie `v0.3.0`.
 - Koordinaten sind echte Pixel des gesamten Desktops. Monitore links vom Hauptmonitor haben negative Werte.
 - Jeder Lauf ist ein eigener Thread. Er merkt sich, was er gedrückt hält, und lässt es bei Stopp,
   Pause und Fehler los.

@@ -91,7 +91,7 @@
   }
 
   text {
-    fill: #3c525b;
+    fill: var(--ink-soft);
     font-size: 11px;
   }
 

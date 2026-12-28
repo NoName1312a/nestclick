@@ -300,8 +300,8 @@
     border: 3px solid var(--run);
     border-radius: 50%;
     box-shadow:
-      0 0 0 1px #12262e,
-      inset 0 0 0 1px #12262e;
+      0 0 0 1px #000000,
+      inset 0 0 0 1px #000000;
     pointer-events: none;
   }
 </style>

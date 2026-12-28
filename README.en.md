@@ -53,8 +53,9 @@ end
 **Staying in control**
 - A hotkey for every profile, mouse buttons included
 - The emergency stop ends everything at once and releases held keys
-- Keeps running in the tray, light and dark theme
+- Keeps running in the tray, dark and light theme
 - In English and German, following Windows or your choice in the settings
+- Updates at the press of a button: you decide whether to update or stay on your version
 
 ## Install
 
@@ -92,8 +93,11 @@ These are the defaults; you can change them in the app:
 
 ## Your data
 
-Everything stays on your PC. Klickwerk contains no networking code, no telemetry and no automatic
-updates. Profiles and images are in `%APPDATA%\de.klickwerk`.
+Everything stays on your PC, without telemetry. Profiles and images are in `%APPDATA%\de.klickwerk`.
+
+Klickwerk only goes online when you press "Check for updates" in the settings. It then asks GitHub for
+the newest version. The download starts only if you agree, and the app is replaced only if the checksum
+is right. The code for this is in [`update.rs`](src-tauri/src/update.rs).
 
 Klickwerk reads key presses to notice its hotkeys. It only stores them while you record a macro. You can
 check this in [`hooks.rs`](src-tauri/src/hooks.rs).

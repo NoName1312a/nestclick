@@ -269,7 +269,7 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             language: Language::System,
-            theme: "system".into(),
+            theme: "dark".into(),
             close_to_tray: true,
             record_hotkey: Some("f7".into()),
             pause_hotkey: Some("f9".into()),

@@ -13,6 +13,7 @@ mod screen;
 mod script;
 mod store;
 mod trigger;
+mod update;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -21,7 +22,7 @@ use std::time::Duration;
 use base64::prelude::{Engine, BASE64_STANDARD};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, State, WindowEvent, Wry};
+use tauri::{AppHandle, Emitter, Manager, State, Theme, WindowEvent, Wry};
 
 use crate::core::{Core, Status, TestResult};
 use crate::lang::{t, tr, Language};
@@ -56,6 +57,7 @@ fn save_settings(app: AppHandle, core: Shared, settings: Settings) -> Result<(),
             let _ = tray.set_menu(Some(menu));
         }
     }
+    paint_title_bar(&app);
     Ok(())
 }
 
@@ -144,6 +146,48 @@ fn check_script(core: Shared, text: String) -> Vec<Problem> {
     core.check_script(&text)
 }
 
+/// The version of a newer release, if there is one.
+#[tauri::command(async)]
+fn find_update(app: AppHandle) -> Result<Option<String>, String> {
+    let own = app.package_info().version.to_string();
+    Ok(update::newer_than(&own)?.map(|release| release.version))
+}
+
+/// Installs the version the user agreed to and starts it.
+#[tauri::command(async)]
+fn install_update(app: AppHandle, core: Shared, version: String) -> Result<(), String> {
+    let own = app.package_info().version.to_string();
+    let release = update::newer_than(&own)?.filter(|r| r.version == version).ok_or_else(|| {
+        tr!(
+            "Version {version} gibt es nicht mehr. Such noch einmal nach Updates.",
+            "Version {version} is no longer available. Check for updates again."
+        )
+    })?;
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    update::install(&release, &exe, |percent| {
+        let _ = app.emit("update", percent);
+    })?;
+    core.stop_all_and_wait();
+    app.restart()
+}
+
+#[tauri::command]
+fn open_download_page() {
+    update::open_page();
+}
+
+/// Windows draws the title bar; it should match the colors of the app.
+fn paint_title_bar(app: &AppHandle) {
+    let theme = match app.state::<Arc<Core>>().data().settings.theme.as_str() {
+        "dark" => Some(Theme::Dark),
+        "light" => Some(Theme::Light),
+        _ => None,
+    };
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.set_theme(theme);
+    }
+}
+
 fn show_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
@@ -214,11 +258,24 @@ pub fn run() {
             core.connect(app.handle().clone(), window.hwnd()?.0 as usize);
             app.manage(core.clone());
             build_tray(app)?;
-            if let Some(text) = notice {
+            paint_title_bar(app.handle());
+            let updated = std::env::current_exe().is_ok_and(|exe| update::clean_up(&exe));
+            let version = &app.package_info().version;
+            let news = updated.then(|| {
+                tr!(
+                    "Klickwerk ist jetzt auf Version {version}.",
+                    "Klickwerk is now on version {version}."
+                )
+            });
+            if notice.is_some() || news.is_some() {
                 // The window needs a moment before it listens.
                 std::thread::spawn(move || {
                     std::thread::sleep(Duration::from_secs(2));
-                    core.notice(text, true);
+                    for (text, error) in [(notice, true), (news, false)] {
+                        if let Some(text) = text {
+                            core.notice(text, error);
+                        }
+                    }
                 });
             }
             Ok(())
@@ -253,7 +310,10 @@ pub fn run() {
             import_image,
             image_url,
             test_image,
-            check_script
+            check_script,
+            find_update,
+            install_update,
+            open_download_page
         ])
         .run(tauri::generate_context!())
         .expect("Klickwerk could not start");

@@ -22,4 +22,8 @@ export const api = {
   imageUrl: (id: string) => invoke<string>("image_url", { id }),
   testImage: (id: string) => invoke<TestResult>("test_image", { id }),
   checkScript: (text: string) => invoke<Problem[]>("check_script", { text }),
+  /** The newer version, or null if there is none. */
+  findUpdate: () => invoke<string | null>("find_update"),
+  installUpdate: (version: string) => invoke<void>("install_update", { version }),
+  openDownloadPage: () => invoke<void>("open_download_page"),
 };

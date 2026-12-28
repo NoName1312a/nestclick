@@ -1,6 +1,7 @@
 <script lang="ts">
   import Choice from "../components/Choice.svelte";
   import HotkeyField from "../components/HotkeyField.svelte";
+  import UpdateField from "../components/UpdateField.svelte";
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/lang.svelte";
 
@@ -72,9 +73,9 @@
       label={t("Farben", "Colors")}
       value={settings.theme}
       options={[
-        { value: "system", label: t("Wie Windows", "Same as Windows") },
-        { value: "light", label: t("Hell", "Light") },
         { value: "dark", label: t("Dunkel", "Dark") },
+        { value: "light", label: t("Hell", "Light") },
+        { value: "system", label: t("Wie Windows", "Same as Windows") },
       ]}
       onchange={(theme) => app.saveSettings({ theme })}
     />
@@ -96,6 +97,11 @@
           "In the tray next to the clock, the hotkeys stay active.",
         )}
       </p>
+    </div>
+
+    <span class="label">Updates</span>
+    <div class="stack">
+      <UpdateField />
     </div>
 
     <span class="label">{t("Gut zu wissen", "Good to know")}</span>

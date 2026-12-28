@@ -50,12 +50,7 @@
 
 <div class="fields">
   <span>{t("Vorher warten", "Wait before")}</span>
-  <TimeField label=
-    {t(
-      "Vorher warten",
-      "Wait before",
-    )}
-   value={step.wait} onchange={(wait) => change({ wait })} />
+  <TimeField label={t("Vorher warten", "Wait before")} value={step.wait} onchange={(wait) => change({ wait })} />
 
   {#if "button" in step}
     <span>{t("Maustaste", "Mouse button")}</span>
@@ -131,12 +126,7 @@
 
   {#if "hold" in step}
     <span>{t("Gedrückt halten", "Hold for")}</span>
-    <TimeField label=
-      {t(
-        "Gedrückt halten",
-        "Hold for",
-      )}
-     value={step.hold} onchange={(hold) => change({ hold })} />
+    <TimeField label={t("Gedrückt halten", "Hold for")} value={step.hold} onchange={(hold) => change({ hold })} />
   {/if}
 
   {#if step.type === "text"}

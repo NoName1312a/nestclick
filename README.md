@@ -54,8 +54,9 @@ end
 **Alles im Griff**
 - Eigene Hotkeys für jedes Profil, auch auf Maustasten
 - Not-Stopp beendet sofort alles und lässt gehaltene Tasten los
-- Läuft im Infobereich weiter, helles und dunkles Design
+- Läuft im Infobereich weiter, dunkles und helles Design
 - Auf Deutsch und Englisch, passend zu Windows oder nach deiner Wahl in den Einstellungen
+- Updates auf Knopfdruck: Du entscheidest, ob du aktualisierst oder bei deiner Version bleibst
 
 ## Installieren
 
@@ -93,8 +94,12 @@ So sind sie am Anfang belegt, ändern kannst du sie in der App:
 
 ## Deine Daten
 
-Alles bleibt auf deinem PC. Klickwerk enthält keinen Code für Netzwerkverbindungen, keine Telemetrie
-und keine automatischen Updates. Profile und Bilder liegen in `%APPDATA%\de.klickwerk`.
+Alles bleibt auf deinem PC, ohne Telemetrie. Profile und Bilder liegen in `%APPDATA%\de.klickwerk`.
+
+Ins Internet geht Klickwerk nur, wenn du in den Einstellungen auf „Nach Updates suchen“ drückst. Dann
+fragt es bei GitHub nach der neuesten Version. Heruntergeladen wird sie erst, wenn du zustimmst, und
+ersetzt wird die App nur, wenn die Prüfsumme stimmt. Der Code dafür steht in
+[`update.rs`](src-tauri/src/update.rs).
 
 Für die Hotkeys liest Klickwerk Tastendrücke mit. Gespeichert werden sie nur, während du ein Makro
 aufnimmst. Nachlesen kannst du das in [`hooks.rs`](src-tauri/src/hooks.rs).

@@ -63,8 +63,8 @@ const LENS: i32 = ZOOM * ZOOM_PIXELS;
 const LABEL_HEIGHT: i32 = 30;
 const LENS_DISTANCE: i32 = 26;
 
-const YELLOW: u32 = colorref(0xF2B21B);
-const PETROL: u32 = colorref(0x0E4C5C);
+const RED: u32 = colorref(0xEE3041);
+const BLACK: u32 = colorref(0x141111);
 const WHITE: u32 = colorref(0xFFFFFF);
 /// Shown as transparent in the frame window.
 const KEY: u32 = colorref(0x010203);
@@ -297,18 +297,18 @@ impl Picker {
         let canvas = self.canvas.dc;
         let base = if self.mode == Mode::Area { self.dim.dc } else { self.bright.dc };
         BitBlt(canvas, dirty.left, dirty.top, w, h, base, dirty.left, dirty.top, SRCCOPY);
-        let yellow = CreateSolidBrush(YELLOW);
-        let petrol = CreateSolidBrush(PETROL);
+        let red = CreateSolidBrush(RED);
+        let black = CreateSolidBrush(BLACK);
 
         if let Some(area) = self.selection().filter(|_| self.mode == Mode::Area) {
             BitBlt(canvas, area.x, area.y, area.w, area.h, self.bright.dc, area.x, area.y, SRCCOPY);
-            frame(canvas, Rect { x: area.x - 1, y: area.y - 1, w: area.w + 2, h: area.h + 2 }, yellow);
+            frame(canvas, Rect { x: area.x - 1, y: area.y - 1, w: area.w + 2, h: area.h + 2 }, red);
         }
 
         let lens = self.lens();
         let half = ZOOM_PIXELS / 2;
         SetStretchBltMode(canvas, COLORONCOLOR);
-        fill(canvas, lens, petrol);
+        fill(canvas, lens, black);
         StretchBlt(
             canvas,
             lens.x + 1,
@@ -324,7 +324,7 @@ impl Picker {
         );
         let middle = half * ZOOM + 1;
         let spot = Rect { x: lens.x + middle, y: lens.y + middle, w: ZOOM, h: ZOOM };
-        frame(canvas, spot, yellow);
+        frame(canvas, spot, red);
 
         let text = wide(&self.label());
         let length = text.len() as i32 - 1;
@@ -338,8 +338,8 @@ impl Picker {
         TextOutW(canvas, x, y, text.as_ptr(), length);
         SelectObject(canvas, font_before);
 
-        DeleteObject(yellow);
-        DeleteObject(petrol);
+        DeleteObject(red);
+        DeleteObject(black);
         BitBlt(target, dirty.left, dirty.top, w, h, canvas, dirty.left, dirty.top, SRCCOPY);
         EndPaint(window, &info);
     }
@@ -472,9 +472,9 @@ unsafe extern "system" fn frame_procedure(
             let mut rect: RECT = zeroed();
             windows_sys::Win32::UI::WindowsAndMessaging::GetClientRect(window, &mut rect);
             let whole = Rect { x: 0, y: 0, w: rect.right, h: rect.bottom };
-            let yellow = CreateSolidBrush(YELLOW);
+            let red = CreateSolidBrush(RED);
             let key = CreateSolidBrush(KEY);
-            fill(dc, whole, yellow);
+            fill(dc, whole, red);
             let inner = Rect {
                 x: FRAME,
                 y: FRAME,
@@ -482,7 +482,7 @@ unsafe extern "system" fn frame_procedure(
                 h: whole.h - 2 * FRAME,
             };
             fill(dc, inner, key);
-            DeleteObject(yellow);
+            DeleteObject(red);
             DeleteObject(key);
             EndPaint(window, &info);
         }

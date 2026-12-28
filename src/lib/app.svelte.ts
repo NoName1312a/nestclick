@@ -58,7 +58,7 @@ class App {
     triggers: [],
     settings: {
       language: "system",
-      theme: "system",
+      theme: "dark",
       closeToTray: true,
       recordHotkey: null,
       pauseHotkey: null,

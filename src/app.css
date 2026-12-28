@@ -1,22 +1,26 @@
+/* Black and red. Red marks what is chosen, amber what is running; the light theme swaps black for paper. */
 :root {
-  --chassis: #d3dde1;
-  --panel: #f1f5f6;
-  --field: #ffffff;
-  --line: #b4c3c9;
-  --ink: #12262e;
-  --ink-soft: #465e68;
-  --action: #0e4c5c;
-  --action-hover: #0a3b48;
+  --chassis: light-dark(#e6e0df, #000000);
+  --panel: light-dark(#f7f4f3, #141111);
+  --field: light-dark(#ffffff, #211c1c);
+  --line: light-dark(#c9bfbd, #463b3b);
+  --ink: light-dark(#171212, #f5f0ef);
+  --ink-soft: light-dark(#5e5250, #b7abaa);
+  --action: light-dark(#b5121f, #d81f2f);
   --on-action: #ffffff;
-  --tint: #dbe8ea;
-  --run: #f2b21b;
-  --on-run: #2a1f00;
-  --stop: #b3261e;
+  --tint: light-dark(#f1d9d8, #3a1518);
+  --main: light-dark(#171212, #f5f0ef);
+  --main-hover: light-dark(#463b3b, #ffffff);
+  --on-main: light-dark(#ffffff, #141111);
+  --run: light-dark(#f2b21b, #ffb720);
+  --on-run: #241a00;
+  --stop: light-dark(#b5121f, #d81f2f);
   --on-stop: #ffffff;
-  --paper: #fafcfc;
-  --hole: #0e4c5c;
+  --problem: light-dark(#b5121f, #ff918b);
+  --paper: light-dark(#ffffff, #1b1616);
+  --hole: light-dark(#b5121f, #ee3041);
   --radius: 6px;
-  color-scheme: light;
+  color-scheme: light dark;
 
   /* Bahnschrift is the DIN that comes with Windows; width and weight are adjustable. */
   font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
@@ -24,41 +28,11 @@
   line-height: 1.45;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --chassis: #0e2932;
-    --panel: #15363f;
-    --field: #0b2129;
-    --line: #33596a;
-    --ink: #e7f0f2;
-    --ink-soft: #a5bec6;
-    --action: #8fd0dd;
-    --action-hover: #aedfe8;
-    --on-action: #08222a;
-    --tint: #1f4854;
-    --run: #f5bc33;
-    --stop: #c93a2f;
-    --paper: #c3d3d8;
-    --hole: #0e2932;
-    color-scheme: dark;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --chassis: #0e2932;
-  --panel: #15363f;
-  --field: #0b2129;
-  --line: #33596a;
-  --ink: #e7f0f2;
-  --ink-soft: #a5bec6;
-  --action: #8fd0dd;
-  --action-hover: #aedfe8;
-  --on-action: #08222a;
-  --tint: #1f4854;
-  --run: #f5bc33;
-  --stop: #c93a2f;
-  --paper: #c3d3d8;
-  --hole: #0e2932;
   color-scheme: dark;
 }
 
@@ -137,14 +111,15 @@ textarea {
 }
 
 .button.main {
-  border-color: var(--action);
-  background: var(--action);
-  color: var(--on-action);
+  border-color: var(--main);
+  background: var(--main);
+  color: var(--on-main);
   font-weight: 600;
 }
 
 .button.main:hover:not(:disabled) {
-  background: var(--action-hover);
+  border-color: var(--main-hover);
+  background: var(--main-hover);
 }
 
 .button.running {
@@ -203,18 +178,8 @@ select.input {
 }
 
 .problem {
-  color: var(--stop);
+  color: var(--problem);
   font-size: 14px;
-}
-
-:root[data-theme="dark"] .problem {
-  color: #ff9d92;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .problem {
-    color: #ff9d92;
-  }
 }
 
 .row {

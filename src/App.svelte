@@ -3,6 +3,7 @@
   import Icon from "./components/Icon.svelte";
   import { app, type Page } from "./lib/app.svelte";
   import { lang, t } from "./lib/lang.svelte";
+  import { update } from "./lib/update.svelte";
   import ClickerPage from "./pages/ClickerPage.svelte";
   import ImagePage from "./pages/ImagePage.svelte";
   import MacroPage from "./pages/MacroPage.svelte";
@@ -42,6 +43,7 @@
         {/if}
       </button>
     {/each}
+    <p class="version">Version {update.own}</p>
   </nav>
 
   <main>
@@ -66,12 +68,11 @@
     {#each app.notices as notice (notice.id)}
       <div class={["notice", { error: notice.error }]}>
         <span>{notice.text}</span>
-        <button class="button quiet square" aria-label=
-          {t(
-            "Meldung schließen",
-            "Close message",
-          )}
-         onclick={() => app.dismiss(notice.id)}>
+        <button
+          class="button quiet square"
+          aria-label={t("Meldung schließen", "Close message")}
+          onclick={() => app.dismiss(notice.id)}
+        >
           <Icon name="close" />
         </button>
       </div>
@@ -124,6 +125,13 @@
   nav button[aria-current="page"] {
     background: var(--action);
     color: var(--on-action);
+  }
+
+  .version {
+    margin-top: auto;
+    padding: 0 10px;
+    color: var(--ink-soft);
+    font-size: 12px;
   }
 
   .live {
