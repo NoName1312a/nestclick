@@ -41,13 +41,17 @@ const ASK_FOR: Duration = Duration::from_secs(10);
 
 const TRAY: &str = "main";
 
-/// The error code if Klickwerk should run as administrator but could not.
+/// The error code if NestClick should run as administrator but could not.
 struct NotAdmin(u32);
 
+/// Why the profiles from the time as Klickwerk are not here.
+struct NotTakenOver(std::io::Error);
+
 #[tauri::command]
-fn load(core: Shared) -> (Data, Status, Language, bool) {
+fn load(core: Shared) -> (Data, Status, Language, bool, bool) {
     let system = if lang::system_is_german() { Language::De } else { Language::En };
-    (core.data(), core.status(), system, admin::is_admin())
+    let from_launcher = std::env::current_exe().is_ok_and(|exe| update::from_launcher(&exe));
+    (core.data(), core.status(), system, admin::is_admin(), from_launcher)
 }
 
 #[tauri::command]
@@ -195,10 +199,28 @@ fn restart_as_admin(app: AppHandle) -> Result<(), String> {
 /// Where the profiles are.
 fn folder(app: &AppHandle) -> tauri::Result<PathBuf> {
     // Another folder for tests, so they never touch the real profiles.
-    let other = std::env::var_os("KLICKWERK_DATEN").map(PathBuf::from);
+    let other = std::env::var_os("NESTCLICK_DATA").map(PathBuf::from);
     match Handover::read(std::env::args_os()).folder.or(other) {
         Some(folder) => Ok(folder),
         None => app.path().app_data_dir(),
+    }
+}
+
+/// Where the app kept everything while it was called Klickwerk.
+fn old_folder(app: &AppHandle) -> tauri::Result<PathBuf> {
+    Ok(app.path().data_dir()?.join("de.klickwerk"))
+}
+
+/// Brings the profiles of Klickwerk along, unless the app is to use another folder.
+fn take_over_profiles(app: &AppHandle) {
+    let (Ok(folder), Ok(own), Ok(old)) = (folder(app), app.path().app_data_dir(), old_folder(app))
+    else {
+        return;
+    };
+    if folder == own {
+        if let Err(error) = store::take_over(&old, &own) {
+            app.manage(NotTakenOver(error));
+        }
     }
 }
 
@@ -259,7 +281,7 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
 fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     let mut tray = TrayIconBuilder::with_id(TRAY)
-        .tooltip("Klickwerk")
+        .tooltip("NestClick")
         .menu(&tray_menu(app.handle())?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -314,19 +336,30 @@ pub fn run() {
                 admin::listen(&app.config().identifier, move || show_window(&handle));
             }
             let refused = app.try_state::<NotAdmin>().map(|error| admin::reason(error.0));
+            let left_behind = app.try_state::<NotTakenOver>().map(|error| {
+                let (error, old) = (&error.0, old_folder(app.handle()).unwrap_or_default());
+                tr!(
+                    "Die Profile aus Klickwerk ließen sich nicht übernehmen ({error}). Sie liegen \
+                     weiter in {}.",
+                    "The profiles from Klickwerk could not be brought along ({error}). They are \
+                     still in {}.",
+                    old.display()
+                )
+            });
             let updated = std::env::current_exe().is_ok_and(|exe| update::clean_up(&exe));
             let version = &app.package_info().version;
             let news = updated.then(|| {
                 tr!(
-                    "Klickwerk ist jetzt auf Version {version}.",
-                    "Klickwerk is now on version {version}."
+                    "NestClick ist jetzt auf Version {version}.",
+                    "NestClick is now on version {version}."
                 )
             });
-            if notice.is_some() || refused.is_some() || news.is_some() {
+            let notices = [(notice, true), (left_behind, true), (refused, false), (news, false)];
+            if notices.iter().any(|(text, _)| text.is_some()) {
                 // The window needs a moment before it listens.
                 std::thread::spawn(move || {
                     std::thread::sleep(Duration::from_secs(2));
-                    for (text, error) in [(notice, true), (refused, false), (news, false)] {
+                    for (text, error) in notices {
                         if let Some(text) = text {
                             core.notice(text, error);
                         }
@@ -372,7 +405,8 @@ pub fn run() {
             restart_as_admin
         ])
         .build(context)
-        .expect("Klickwerk could not start");
+        .expect("NestClick could not start");
+    take_over_profiles(app.handle());
     if goes_on(app.handle()) {
         app.run(|_, _| {});
     }

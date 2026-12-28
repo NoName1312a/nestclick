@@ -74,8 +74,10 @@ class App {
   selected = $state<Partial<Record<Entry["kind"], string>>>({});
   logs = $state<Record<string, LogLine[]>>({});
   notices = $state<Notice[]>([]);
-  /** Whether Klickwerk runs as administrator right now. */
+  /** Whether NestClick runs as administrator right now. */
   admin = $state(false);
+  /** Whether GameNest Studio installed NestClick. The updates then come from there. */
+  fromLauncher = $state(false);
   /** The new entry that is waiting for its name. */
   unnamed: string | null = null;
 
@@ -97,11 +99,12 @@ class App {
         this.#show(e.payload);
       }),
     ]);
-    const [data, status, systemLanguage, admin] = await api.load();
+    const [data, status, systemLanguage, admin, fromLauncher] = await api.load();
     this.#systemLanguage = systemLanguage;
     this.data = { ...data, macros: data.macros.map((macro) => new LiveMacro(macro)) };
     this.status = status;
     this.admin = admin;
+    this.fromLauncher = fromLauncher;
     this.#speak();
   }
 

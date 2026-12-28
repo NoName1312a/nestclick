@@ -1,4 +1,4 @@
-//! Looks for a newer Klickwerk on GitHub and swaps the running exe for it.
+//! Looks for a newer NestClick on GitHub and swaps the running exe for it.
 //! Nothing here runs by itself: the app goes online only when somebody asks for it.
 
 use std::ffi::c_void;
@@ -15,20 +15,22 @@ use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use crate::admin;
 use crate::lang::{t, tr};
 
-const PAGE: &str = "https://github.com/NoName1312a/klickwerk/releases/latest";
+const PAGE: &str = "https://github.com/NoName1312a/nestclick/releases/latest";
 
-/// Set `KLICKWERK_UPDATE` while building to try an update with a server of your own.
-const LATEST: &str = match option_env!("KLICKWERK_UPDATE") {
+/// Set `NESTCLICK_UPDATE` while building to try an update with a server of your own.
+const LATEST: &str = match option_env!("NESTCLICK_UPDATE") {
     Some(url) => url,
-    None => "https://api.github.com/repos/NoName1312a/klickwerk/releases/latest",
+    None => "https://api.github.com/repos/NoName1312a/nestclick/releases/latest",
 };
 /// Files from anywhere else are refused.
-const DOWNLOADS: &str = match option_env!("KLICKWERK_UPDATE") {
+const DOWNLOADS: &str = match option_env!("NESTCLICK_UPDATE") {
     Some(_) => "http://127.0.0.1:",
-    None => "https://github.com/NoName1312a/klickwerk/releases/download/",
+    None => "https://github.com/NoName1312a/nestclick/releases/download/",
 };
 
-const FILE: &str = "klickwerk.exe";
+const FILE: &str = "nestclick.exe";
+/// GameNest Studio, the launcher, keeps what it installs in a folder with this name.
+const LAUNCHER: &str = "cc.gamenest.studio";
 const MAX_ANSWER: u64 = 4 << 20;
 const MAX_FILE: u64 = 200 << 20;
 
@@ -52,6 +54,12 @@ struct Asset {
     size: u64,
     digest: Option<String>,
     browser_download_url: String,
+}
+
+/// Whether the launcher installed `exe`. It then also brings the updates; two updaters for one file
+/// would get in each other's way.
+pub fn from_launcher(exe: &Path) -> bool {
+    exe.ancestors().skip(1).any(|folder| folder.file_name().is_some_and(|name| name == LAUNCHER))
 }
 
 /// The latest release if it is newer than `own`.
@@ -112,13 +120,13 @@ pub fn install(release: &Release, exe: &Path, mut progress: impl FnMut(u64)) -> 
     }
     swap(exe, &file).map_err(|e| {
         tr!(
-            "Klickwerk konnte seine Datei nicht ersetzen ({e}). Lade die neue Version von Hand herunter.",
-            "Klickwerk could not replace its file ({e}). Download the new version by hand."
+            "NestClick konnte seine Datei nicht ersetzen ({e}). Lade die neue Version von Hand herunter.",
+            "NestClick could not replace its file ({e}). Download the new version by hand."
         )
     })
 }
 
-/// "klickwerk.exe" becomes "klickwerk.old.exe".
+/// "nestclick.exe" becomes "nestclick.old.exe".
 fn beside(exe: &Path, word: &str) -> PathBuf {
     exe.with_extension(format!("{word}.exe"))
 }
@@ -242,7 +250,7 @@ fn get(url: &str, limit: u64, mut progress: impl FnMut(u64)) -> Result<Vec<u8>, 
         || t("Die Datei ist größer als angekündigt.", "The file is larger than announced.");
     unsafe {
         let session = Handle::new(WinHttpOpen(
-            wide("Klickwerk").as_ptr(),
+            wide("NestClick").as_ptr(),
             WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
             null(),
             null(),
@@ -301,13 +309,22 @@ mod tests {
     use super::*;
 
     const URL: &str =
-        "https://github.com/NoName1312a/klickwerk/releases/download/v0.10.0/klickwerk.exe";
+        "https://github.com/NoName1312a/nestclick/releases/download/v0.10.0/nestclick.exe";
+
+    #[test]
+    fn the_launcher_is_recognised_by_its_folder() {
+        let by = |exe: &str| from_launcher(Path::new(exe));
+        assert!(by(r"C:\Users\a\AppData\Local\cc.gamenest.studio\tools\nestclick\nestclick.exe"));
+        assert!(!by(r"C:\Users\a\Downloads\nestclick.exe"));
+        assert!(!by(r"C:\Users\a\cc.gamenest.studio.old\nestclick.exe"));
+        assert!(!by(r"C:\Users\a\cc.gamenest.studio"));
+    }
 
     fn answer(tag: &str, url: &str, digest: &str) -> Vec<u8> {
         format!(
             r#"{{"tag_name":"{tag}","body":"x","assets":[
                 {{"name":"other.txt","size":1,"digest":null,"browser_download_url":"x"}},
-                {{"name":"klickwerk.exe","size":5,"digest":{digest},"browser_download_url":"{url}"}}
+                {{"name":"nestclick.exe","size":5,"digest":{digest},"browser_download_url":"{url}"}}
             ]}}"#
         )
         .into_bytes()
@@ -329,15 +346,15 @@ mod tests {
         assert!(read(b"<html>").is_err());
         assert!(read(&answer("latest", URL, r#""sha256:ab""#)).is_err());
         assert!(read(&answer("v0.10.0", URL, "null")).is_err());
-        assert!(read(&answer("v0.10.0", "https://example.com/klickwerk.exe", r#""sha256:ab""#))
+        assert!(read(&answer("v0.10.0", "https://example.com/nestclick.exe", r#""sha256:ab""#))
             .is_err());
     }
 
     #[test]
     fn the_file_is_swapped_and_the_old_one_removed() {
-        let folder = std::env::temp_dir().join(format!("klickwerk-swap-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("nestclick-swap-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
-        let exe = folder.join("klickwerk.exe");
+        let exe = folder.join("nestclick.exe");
         std::fs::write(&exe, "old").unwrap();
         assert!(!clean_up(&exe));
         swap(&exe, b"new").unwrap();
@@ -361,9 +378,9 @@ mod tests {
     #[test]
     #[ignore = "goes online and downloads the latest release"]
     fn the_latest_release_can_be_installed() {
-        let folder = std::env::temp_dir().join(format!("klickwerk-online-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("nestclick-online-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
-        let exe = folder.join("klickwerk.exe");
+        let exe = folder.join("nestclick.exe");
         std::fs::write(&exe, "old").unwrap();
         let release = newer_than("0.1.0").unwrap().unwrap();
         let mut seen = 0;

@@ -1,3 +1,25 @@
+/* The typefaces of GameNest: Bricolage for headings, Hanken for text, JetBrains for code. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("./assets/fonts/bricolage.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("./assets/fonts/hanken.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fonts/jetbrains.ttf") format("truetype");
+  font-weight: 100 800;
+  font-display: block;
+}
+
 /* Black and red. Red marks what is chosen, amber what is running; the light theme swaps black for paper. */
 :root {
   --chassis: light-dark(#e6e0df, #000000);
@@ -22,8 +44,10 @@
   --radius: 6px;
   color-scheme: light dark;
 
-  /* Bahnschrift is the DIN that comes with Windows; width and weight are adjustable. */
-  font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --text: "Hanken Grotesk", "Segoe UI", sans-serif;
+  --code: "JetBrains Mono", Consolas, monospace;
+  font-family: var(--text);
   font-size: 15px;
   line-height: 1.45;
 }
@@ -65,6 +89,12 @@ ul {
 
 ul {
   list-style: none;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  letter-spacing: -0.015em;
 }
 
 h2 {

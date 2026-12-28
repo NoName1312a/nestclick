@@ -482,8 +482,8 @@ impl Core {
             .map_err(|_| tr!("Die Aufnahme ist abgestürzt.", "The recording crashed."))?;
         if steps.is_empty() {
             return Err(tr!(
-                "Die Aufnahme ist leer. Klicks im Fenster von Klickwerk zählen nicht mit.",
-                "The recording is empty. Clicks in the Klickwerk window do not count."
+                "Die Aufnahme ist leer. Klicks im Fenster von NestClick zählen nicht mit.",
+                "The recording is empty. Clicks in the NestClick window do not count."
             ));
         }
         let name = numbered(t("Aufnahme", "Recording"), self.data().macros.iter().map(|m| &m.name));

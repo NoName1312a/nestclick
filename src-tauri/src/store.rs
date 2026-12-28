@@ -116,6 +116,31 @@ impl Store {
     }
 }
 
+/// Until 0.5 the app was called Klickwerk. Its profiles come along once; the old folder stays as
+/// it is.
+pub fn take_over(old: &Path, new: &Path) -> std::io::Result<()> {
+    let (from, to) = (old.join("daten.json"), new.join("daten.json"));
+    if to.exists() || !from.exists() {
+        return Ok(());
+    }
+    let images = new.join("images");
+    fs::create_dir_all(&images)?;
+    match fs::read_dir(old.join("images")) {
+        Ok(files) => {
+            for file in files {
+                let file = file?;
+                fs::copy(file.path(), images.join(file.file_name()))?;
+            }
+        }
+        Err(e) if e.kind() == ErrorKind::NotFound => {}
+        Err(e) => return Err(e),
+    }
+    // Last and in one step, because from then on only the new folder counts.
+    let draft = new.join("daten.json.neu");
+    fs::copy(from, &draft)?;
+    fs::rename(draft, to)
+}
+
 fn first_start() -> Data {
     let clicker = crate::model::Clicker {
         id: new_id(),
@@ -139,7 +164,7 @@ mod tests {
 
     impl Folder {
         fn new() -> Folder {
-            Folder(std::env::temp_dir().join(format!("klickwerk-test-{}", new_id())))
+            Folder(std::env::temp_dir().join(format!("nestclick-test-{}", new_id())))
         }
     }
 
@@ -177,6 +202,29 @@ mod tests {
         store.save().unwrap();
         let aside = fs::read_to_string(folder.0.join("daten.defekt.json")).unwrap();
         assert_eq!(aside, "{ kaputt");
+    }
+
+    #[test]
+    fn the_profiles_from_klickwerk_come_along_once() {
+        let (old, new) = (Folder::new(), Folder::new());
+        // Nothing to bring along: the first start is an ordinary one.
+        take_over(&old.0, &new.0).unwrap();
+        assert!(!new.0.exists());
+
+        let script = |text: &str| Script { id: "s1".into(), text: text.into(), ..Default::default() };
+        let (mut store, _) = Store::open(&old.0).unwrap();
+        store.put(Entry::Script(script("click"))).unwrap();
+        fs::write(store.image_path("0a").unwrap(), "png").unwrap();
+        take_over(&old.0, &new.0).unwrap();
+        let (mut moved, notice) = Store::open(&new.0).unwrap();
+        assert_eq!((notice, &moved.data), (None, &store.data));
+        assert_eq!(fs::read_to_string(moved.image_path("0a").unwrap()).unwrap(), "png");
+
+        // What changes afterwards stays, on both sides.
+        moved.put(Entry::Script(script("wait 1s"))).unwrap();
+        take_over(&old.0, &new.0).unwrap();
+        assert_eq!(Store::open(&new.0).unwrap().0.data.scripts[0].text, "wait 1s");
+        assert_eq!(Store::open(&old.0).unwrap().0.data.scripts[0].text, "click");
     }
 
     #[test]

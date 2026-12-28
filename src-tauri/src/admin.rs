@@ -1,4 +1,4 @@
-//! Runs Klickwerk as administrator if the user wants that. Windows asks at every start. That stays
+//! Runs NestClick as administrator if the user wants that. Windows asks at every start. That stays
 //! so on purpose: a way around the question would hand administrator rights to any program that
 //! starts or replaces our file.
 
@@ -52,12 +52,12 @@ impl Handover {
         handover
     }
 
-    /// Klickwerk started itself, so it must not do that again.
+    /// NestClick started itself, so it must not do that again.
     pub fn happened(&self) -> bool {
         self.after.is_some()
     }
 
-    /// Two Klickwerks at once would both answer to the hotkeys.
+    /// Two NestClicks at once would both answer to the hotkeys.
     pub fn wait_for_the_old_one(&self) {
         let Some(pid) = self.after else { return };
         unsafe {
@@ -75,7 +75,7 @@ pub fn is_admin() -> bool {
     unsafe { IsUserAnAdmin() != 0 }
 }
 
-/// Asks Windows to start Klickwerk with administrator rights. Comes back once the user has
+/// Asks Windows to start NestClick with administrator rights. Comes back once the user has
 /// answered; after an `Ok` this process has to end.
 pub fn start(folder: &Path) -> Result<(), u32> {
     let exe = std::env::current_exe().map_err(|e| e.raw_os_error().unwrap_or(0) as u32)?;
@@ -109,13 +109,13 @@ pub fn start(folder: &Path) -> Result<(), u32> {
 pub fn reason(error: u32) -> String {
     if error == ERROR_CANCELLED {
         tr!(
-            "Klickwerk läuft ohne Administratorrechte, weil sie nicht erlaubt wurden.",
-            "Klickwerk runs without administrator rights because they were not allowed."
+            "NestClick läuft ohne Administratorrechte, weil sie nicht erlaubt wurden.",
+            "NestClick runs without administrator rights because they were not allowed."
         )
     } else {
         tr!(
-            "Klickwerk läuft ohne Administratorrechte. Windows meldet Fehler {error}.",
-            "Klickwerk runs without administrator rights. Windows reports error {error}."
+            "NestClick läuft ohne Administratorrechte. Windows meldet Fehler {error}.",
+            "NestClick runs without administrator rights. Windows reports error {error}."
         )
     }
 }
@@ -124,7 +124,7 @@ fn show_event(app_id: &str) -> Vec<u16> {
     wide(format!("{app_id}-show"))
 }
 
-/// Shows the window of a Klickwerk that runs as administrator. False if there is none. The single
+/// Shows the window of a NestClick that runs as administrator. False if there is none. The single
 /// instance plugin cannot do this: Windows drops its message on the way to a program with more
 /// rights.
 pub fn show_running(app_id: &str) -> bool {
@@ -191,13 +191,13 @@ mod tests {
     #[test]
     fn the_handover_is_read() {
         let read = |args: &[&str]| Handover::read(args.iter().map(OsString::from));
-        assert_eq!(read(&["klickwerk.exe"]), Handover::default());
+        assert_eq!(read(&["nestclick.exe"]), Handover::default());
         assert_eq!(
-            read(&["klickwerk.exe", "--data", r"C:\Users\Jörg Test\kw", "--after", "42"]),
+            read(&["nestclick.exe", "--data", r"C:\Users\Jörg Test\kw", "--after", "42"]),
             Handover { folder: Some(r"C:\Users\Jörg Test\kw".into()), after: Some(42) }
         );
         // Nonsense must not keep the app from starting.
-        assert_eq!(read(&["klickwerk.exe", "--after", "x", "--data"]), Handover::default());
+        assert_eq!(read(&["nestclick.exe", "--after", "x", "--data"]), Handover::default());
     }
 
     #[test]
@@ -215,7 +215,7 @@ mod tests {
 
     #[test]
     fn a_second_start_reaches_the_first() {
-        let id = format!("klickwerk-test-{}", std::process::id());
+        let id = format!("nestclick-test-{}", std::process::id());
         assert!(!show_running(&id));
         let (send, shown) = mpsc::channel();
         listen(&id, move || send.send(()).unwrap());

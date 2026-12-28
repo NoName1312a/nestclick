@@ -173,7 +173,6 @@
   .lanes {
     color: var(--ink-soft);
     font-size: 12px;
-    font-stretch: 85%;
     line-height: 13px;
   }
 

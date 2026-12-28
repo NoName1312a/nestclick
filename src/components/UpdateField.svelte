@@ -7,7 +7,14 @@
   const { own, found, step, percent } = $derived(update);
 </script>
 
-{#if step === "found" || step === "loading"}
+{#if app.fromLauncher}
+  <p class="hint">
+    {t(
+      `Du hast Version ${own}. Neue Versionen bekommst du über GameNest Studio.`,
+      `You have version ${own}. You get new versions through GameNest Studio.`,
+    )}
+  </p>
+{:else if step === "found" || step === "loading"}
   <p role="status">
     {t(`Version ${found} ist da. Du hast ${own}.`, `Version ${found} is out. You have ${own}.`)}
   </p>
@@ -26,8 +33,8 @@
   </div>
   <p class="hint">
     {t(
-      "Klickwerk beendet alles, was läuft, und startet neu. Deine Profile bleiben erhalten.",
-      "Klickwerk ends everything that is running and restarts. Your profiles stay.",
+      "NestClick beendet alles, was läuft, und startet neu. Deine Profile bleiben erhalten.",
+      "NestClick ends everything that is running and restarts. Your profiles stay.",
     )}
   </p>
 {:else}
@@ -38,8 +45,8 @@
     {step === "newest"
       ? t(`${own} ist die neueste Version.`, `${own} is the newest version.`)
       : t(
-          `Du hast Version ${own}. Klickwerk geht nur ins Internet, wenn du hier suchst.`,
-          `You have version ${own}. Klickwerk only goes online when you check here.`,
+          `Du hast Version ${own}. NestClick geht nur ins Internet, wenn du hier suchst.`,
+          `You have version ${own}. NestClick only goes online when you check here.`,
         )}
   </p>
 {/if}

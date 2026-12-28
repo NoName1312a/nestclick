@@ -165,7 +165,7 @@ unsafe fn message_loop() {
 
 unsafe fn run_picker(mode: Mode) -> Result<Option<Pick>, String> {
     static CLASS: Once = Once::new();
-    let class = wide("KlickwerkPicker");
+    let class = wide("NestClickPicker");
     CLASS.call_once(|| register(class.as_ptr(), Some(picker_procedure)));
 
     SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -197,7 +197,7 @@ unsafe fn run_picker(mode: Mode) -> Result<Option<Pick>, String> {
         esc_down: GetAsyncKeyState(VK_ESCAPE as i32) < 0,
     });
 
-    let title = wide("Klickwerk Auswahl");
+    let title = wide("NestClick Auswahl");
     let window = CreateWindowExW(
         WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
         class.as_ptr(),
@@ -432,7 +432,7 @@ pub fn flash(area: Rect) {
     }
     std::thread::spawn(move || unsafe {
         static CLASS: Once = Once::new();
-        let class = wide("KlickwerkFrame");
+        let class = wide("NestClickFrame");
         CLASS.call_once(|| register(class.as_ptr(), Some(frame_procedure)));
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let window = CreateWindowExW(

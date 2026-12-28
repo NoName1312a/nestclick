@@ -1,4 +1,4 @@
-# Klickwerk: Entwurf
+# NestClick: Entwurf
 
 Stand: 28.12.2026
 
@@ -25,7 +25,8 @@ sind eigenständig.
   Not-Stopp; Tray.
 
 Seit 0.2 gibt es die App auch auf Englisch, seit 0.3 mit Updates auf Knopfdruck. 0.5 brachte
-Anti-AFK und eine Navigation in Gruppen: Tools, Bildschirm und die Einstellungen.
+Anti-AFK und eine Navigation in Gruppen: Tools, Bildschirm und die Einstellungen. Mit 0.6 wurde aus
+Klickwerk NestClick, ein Teil von GameNest: neuer Name, Sechseck-Logo und die GameNest-Schriften.
 
 Später: Controller, App-Profile, Textkürzel, Linux/SteamOS, Installer mit Signatur, weitere Sprachen.
 
@@ -46,7 +47,7 @@ Anti-Cheat umgehen. Simulierte Eingaben sind als solche erkennbar, und das bleib
 | Datei (`src-tauri/src`) | Aufgabe |
 |---|---|
 | `model.rs` | Gespeicherte Daten |
-| `store.rs` | Laden und Speichern (`%APPDATA%\de.klickwerk`) |
+| `store.rs` | Laden und Speichern (`%APPDATA%\cc.gamenest.click`) |
 | `lang.rs` | Deutsch oder Englisch (Oberfläche: `src/lib/lang.svelte.ts`) |
 | `keys.rs` | Tastennamen und Hotkeys |
 | `input.rs` | Eingaben senden |
@@ -66,16 +67,20 @@ Entscheidungen:
   Übersetzung, und man sieht beim Lesen, was dort steht. Skriptbefehle sind in beiden Sprachen gleich.
 - Rot zeigt, was ausgewählt ist, Gelb, was gerade läuft. Der Startknopf ist weiß, damit der Not-Stopp
   der einzige große rote Knopf bleibt.
-- Als Administrator startet Klickwerk nur, wenn es so eingestellt ist, und immer mit der Nachfrage von
+- Als Administrator startet NestClick nur, wenn es so eingestellt ist, und immer mit der Nachfrage von
   Windows. Eine Aufgabe in der Aufgabenplanung käme ohne aus, gäbe die Rechte aber jedem Programm, das
-  die `klickwerk.exe` austauscht. Wer ablehnt, bekommt Klickwerk mit normalen Rechten.
+  die `nestclick.exe` austauscht. Wer ablehnt, bekommt NestClick mit normalen Rechten.
 - Anti-AFK drückt eine Taste in festem Abstand und tut nicht so, als wäre es ein Mensch. Solange das
   eigene Fenster vorn ist, wartet es: Dort würde die Leertaste den Stoppknopf drücken.
 - Ein neuer Eintrag beginnt mit seinem Namen: Der Vorschlag ist markiert, Tippen ersetzt ihn.
-- Ein Update holt die `klickwerk.exe` der neuesten Veröffentlichung. Windows überschreibt kein laufendes
-  Programm, lässt es aber umbenennen: Die alte Datei heißt kurz `klickwerk.old.exe` und verschwindet
-  beim nächsten Start. Jede Veröffentlichung braucht deshalb eine Datei namens `klickwerk.exe` und eine
+- Ein Update holt die `nestclick.exe` der neuesten Veröffentlichung. Windows überschreibt kein laufendes
+  Programm, lässt es aber umbenennen: Die alte Datei heißt kurz `nestclick.old.exe` und verschwindet
+  beim nächsten Start. Jede Veröffentlichung braucht deshalb eine Datei namens `nestclick.exe` und eine
   Marke wie `v0.3.0`.
+- Die Daten aus der Zeit als Klickwerk werden beim ersten Start kopiert, nicht verschoben: Geht dabei
+  etwas schief, fehlt nichts. Ab dann zählt nur noch der neue Ordner.
+- Liegt die Datei in einem Ordner namens `cc.gamenest.studio`, hat sie der GameNest-Launcher installiert.
+  Dann bietet NestClick selbst keine Updates an, denn zwei Stellen dürfen nicht dieselbe Datei tauschen.
 - Koordinaten sind echte Pixel des gesamten Desktops. Monitore links vom Hauptmonitor haben negative Werte.
 - Jeder Lauf ist ein eigener Thread. Er merkt sich, was er gedrückt hält, und lässt es bei Stopp,
   Pause und Fehler los.
@@ -87,5 +92,8 @@ Entscheidungen:
 ## Gestaltung
 
 Bild: die Notenrolle eines mechanischen Klaviers. Ein Makro ist eine Rolle mit gestanzten Löchern, und
-unten im Fenster läuft die Rolle live mit. Schrift ist Bahnschrift (DIN, in Windows enthalten). Petrol
-trägt die Bedienung, Gelb heißt „läuft“, Rot heißt „Aufnahme“ oder „Stopp“.
+unten im Fenster läuft die Rolle live mit.
+
+Logo und Schriften kommen von GameNest: das Sechseck, hier rot und mit Mauszeiger, dazu Bricolage
+Grotesque für Überschriften, Hanken Grotesk für Text und JetBrains Mono für Skripte. Schwarz und Rot
+bleiben die eigenen Farben von NestClick.

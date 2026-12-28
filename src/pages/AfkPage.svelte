@@ -72,8 +72,8 @@
             />
             <p class="hint">
               {t(
-                "Die Taste geht an das Fenster, das vorn ist. Lass also dein Spiel oder den Browser vorn. Solange du hier in Klickwerk bist, wartet es.",
-                "The key goes to the window in front, so keep your game or browser there. While you are here in Klickwerk, it waits.",
+                "Die Taste geht an das Fenster, das vorn ist. Lass also dein Spiel oder den Browser vorn. Solange du hier in NestClick bist, wartet es.",
+                "The key goes to the window in front, so keep your game or browser there. While you are here in NestClick, it waits.",
               )}
             </p>
           </div>

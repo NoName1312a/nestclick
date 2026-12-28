@@ -163,7 +163,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--field);
-    font: 14px/20px "Cascadia Mono", Consolas, monospace;
+    font: 14px/20px var(--code);
   }
 
   .code:focus-within {
@@ -217,12 +217,12 @@
     overflow: auto;
     border-radius: var(--radius);
     background: var(--chassis);
-    font: 13px/20px "Cascadia Mono", Consolas, monospace;
+    font: 13px/20px var(--code);
     user-select: text;
   }
 
   .log .hint {
-    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-family: var(--text);
   }
 
   .log span {
@@ -257,7 +257,7 @@
   }
 
   aside code {
-    font: 13px/18px "Cascadia Mono", Consolas, monospace;
+    font: 13px/18px var(--code);
     white-space: pre;
     overflow: hidden;
     text-overflow: ellipsis;

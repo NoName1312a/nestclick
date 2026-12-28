@@ -1,5 +1,6 @@
 <script lang="ts">
   import Deck from "./components/Deck.svelte";
+  import HexMark from "./components/HexMark.svelte";
   import Icon from "./components/Icon.svelte";
   import { app, type Page } from "./lib/app.svelte";
   import { lang, t } from "./lib/lang.svelte";
@@ -56,7 +57,7 @@
 
 <div class="shell">
   <nav aria-label={t("Bereiche", "Sections")}>
-    <p class="mark">Klickwerk</p>
+    <p class="mark"><HexMark />NestClick</p>
     {#each groups as { title, links }, i (i)}
       <div class="group" role="group" aria-labelledby="group-{i}">
         <p class="title" id="group-{i}">{title}</p>
@@ -126,10 +127,14 @@
   }
 
   .mark {
-    padding: 0 10px;
-    font-size: 23px;
-    font-stretch: 78%;
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
     line-height: 34px;
   }
 

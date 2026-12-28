@@ -1,12 +1,12 @@
-# Klickwerk
+# NestClick
 
 [English](README.en.md)
 
-Klickwerk nimmt dir wiederkehrende Klicks und Eingaben ab: Auto-Klicker, Makro-Rekorder,
+NestClick nimmt dir wiederkehrende Klicks und Eingaben ab: Auto-Klicker, Makro-Rekorder,
 Bilderkennung und kleine Skripte in einer App für Windows. Kostenlos, quelloffen, ohne Konto und ohne
-Werbung.
+Werbung. NestClick gehört zu [GameNest](https://gamenest.cc).
 
-**[Herunterladen](https://github.com/NoName1312a/klickwerk/releases/latest)**
+**[Herunterladen](https://github.com/NoName1312a/nestclick/releases/latest)**
 
 ![Klicker-Seite, unten läuft die Rolle mit jedem Klick mit](docs/bilder/klicker.png)
 
@@ -33,7 +33,7 @@ Werbung.
 ![Ein aufgenommener Knopf mit Klickpunkt und Sucheinstellungen](docs/bilder/bild.png)
 
 **Auslöser**
-- Erscheint ein Bild oder nimmt ein Pixel eine Farbe an, klickt Klickwerk dorthin oder startet ein Profil
+- Erscheint ein Bild oder nimmt ein Pixel eine Farbe an, klickt NestClick dorthin oder startet ein Profil
 
 **Skripte**
 - Einfache Befehle wie `click`, `wait`, `loop` und `if image`
@@ -54,7 +54,7 @@ end
 **Anti-AFK**
 - Drückt eine Taste deiner Wahl in dem Abstand, den du einstellst, von 0,1 Sekunden bis 1 Stunde
 - Für Spiele und Seiten, die dich nach einer Weile ohne Eingabe als abwesend zählen
-- Die Taste geht an das Fenster, das vorn ist. Solange das Klickwerk selbst ist, wartet es
+- Die Taste geht an das Fenster, das vorn ist. Solange das NestClick selbst ist, wartet es
 
 ![Anti-AFK mit Taste und Abstand](docs/bilder/anti-afk.png)
 
@@ -67,7 +67,7 @@ end
 
 ## Installieren
 
-1. [`klickwerk.exe` herunterladen](https://github.com/NoName1312a/klickwerk/releases/latest) und in
+1. [`nestclick.exe` herunterladen](https://github.com/NoName1312a/nestclick/releases/latest) und in
    einen Ordner deiner Wahl legen.
 2. Starten. Eine Installation ist nicht nötig.
 
@@ -75,7 +75,7 @@ Die Datei ist nicht signiert. Windows kann deshalb „Der Computer wurde durch W
 Über „Weitere Informationen“ und „Trotzdem ausführen“ geht es weiter. Wer sichergehen will, vergleicht
 die Prüfsumme auf der Download-Seite oder [baut die App selbst](#selbst-bauen).
 
-Getestet ist Klickwerk unter Windows 11. Unter Windows 10 ab Version 2004 sollte es laufen, das ist aber
+Getestet ist NestClick unter Windows 11. Unter Windows 10 ab Version 2004 sollte es laufen, das ist aber
 ungeprüft. Nötig ist die WebView2-Laufzeit von Microsoft, die bei Windows 11 dabei ist.
 
 ## Hotkeys
@@ -93,9 +93,9 @@ So sind sie am Anfang belegt, ändern kannst du sie in der App:
 ## Gut zu wissen
 
 - **Online-Spiele:** Viele verbieten automatische Klicks und Tasten, auch Anti-AFK, und sperren dafür
-  Konten. Klickwerk verbirgt sich nicht vor solchen Prüfungen, und das bleibt so. Schau vorher in die
+  Konten. NestClick verbirgt sich nicht vor solchen Prüfungen, und das bleibt so. Schau vorher in die
   Regeln.
-- **Programme mit Administratorrechten** nehmen Klicks und Hotkeys nur an, wenn auch Klickwerk als
+- **Programme mit Administratorrechten** nehmen Klicks und Hotkeys nur an, wenn auch NestClick als
   Administrator läuft. Das stellst du in den Einstellungen unter „Programmstart“ ein. Windows fragt dann
   bei jedem Start nach. Schalte es nur ein, wenn du es brauchst: Makros und Skripte haben dann dieselben
   Rechte.
@@ -104,14 +104,18 @@ So sind sie am Anfang belegt, ändern kannst du sie in der App:
 
 ## Deine Daten
 
-Alles bleibt auf deinem PC, ohne Telemetrie. Profile und Bilder liegen in `%APPDATA%\de.klickwerk`.
+Alles bleibt auf deinem PC, ohne Telemetrie. Profile und Bilder liegen in `%APPDATA%\cc.gamenest.click`.
 
-Ins Internet geht Klickwerk nur, wenn du in den Einstellungen auf „Nach Updates suchen“ drückst. Dann
+Bis Version 0.5 hieß die App Klickwerk. Beim ersten Start übernimmt NestClick deren Profile, Bilder und
+Einstellungen. Der alte Ordner `%APPDATA%\de.klickwerk` bleibt liegen, du kannst ihn danach löschen.
+
+Ins Internet geht NestClick nur, wenn du in den Einstellungen auf „Nach Updates suchen“ drückst. Dann
 fragt es bei GitHub nach der neuesten Version. Heruntergeladen wird sie erst, wenn du zustimmst, und
-ersetzt wird die App nur, wenn die Prüfsumme stimmt. Der Code dafür steht in
+ersetzt wird die App nur, wenn die Prüfsumme stimmt. Klickwerk findet Updates unter dem neuen Namen nicht:
+Lade NestClick einmal von Hand herunter. Der Code dafür steht in
 [`update.rs`](src-tauri/src/update.rs).
 
-Für die Hotkeys liest Klickwerk Tastendrücke mit. Gespeichert werden sie nur, während du ein Makro
+Für die Hotkeys liest NestClick Tastendrücke mit. Gespeichert werden sie nur, während du ein Makro
 aufnimmst. Nachlesen kannst du das in [`hooks.rs`](src-tauri/src/hooks.rs).
 
 ## Selbst bauen
@@ -124,7 +128,7 @@ pnpm install
 pnpm tauri build --no-bundle
 ```
 
-Die App liegt danach in `src-tauri/target/release/klickwerk.exe`.
+Die App liegt danach in `src-tauri/target/release/nestclick.exe`.
 
 | Befehl | Zweck |
 |---|---|
@@ -133,16 +137,17 @@ Die App liegt danach in `src-tauri/target/release/klickwerk.exe`.
 | `pnpm test` | Tests der Oberfläche |
 | `cargo test` in `src-tauri` | Tests des Kerns |
 
-Mit der Umgebungsvariable `KLICKWERK_DATEN` nimmt die App einen anderen Datenordner, zum Beispiel zum
+Mit der Umgebungsvariable `NESTCLICK_DATA` nimmt die App einen anderen Datenordner, zum Beispiel zum
 Ausprobieren. Beide Sprachen stehen im Code nebeneinander: `t("deutsch", "english")`. Aufbau und
 Entscheidungen stehen im [Entwurf](docs/entwurf.md).
 
 ## Mitmachen
 
-Fehler und Wünsche gern als [Issue](https://github.com/NoName1312a/klickwerk/issues), Verbesserungen
+Fehler und Wünsche gern als [Issue](https://github.com/NoName1312a/nestclick/issues), Verbesserungen
 als Pull Request. Nicht aufgenommen wird alles, was Anti-Cheat umgeht oder Klicks tarnt.
 
 ## Lizenz
 
-[MIT](LICENSE): Du darfst Klickwerk kostenlos nutzen, ändern und weitergeben, auch kommerziell. Die
-Lizenzen der verwendeten Bausteine liegen als `THIRD-PARTY-LICENSES.txt` neben jedem Download.
+[MIT](LICENSE): Du darfst NestClick kostenlos nutzen, ändern und weitergeben, auch kommerziell. Die
+Schriften Bricolage Grotesque, Hanken Grotesk und JetBrains Mono stehen unter der SIL Open Font License. Die
+Lizenzen aller Bausteine liegen als `THIRD-PARTY-LICENSES.txt` neben jedem Download.

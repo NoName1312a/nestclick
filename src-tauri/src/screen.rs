@@ -484,7 +484,7 @@ mod tests {
 
     #[test]
     fn png_keeps_every_pixel() {
-        let path = std::env::temp_dir().join(format!("klickwerk-{}.png", fastrand::u64(..)));
+        let path = std::env::temp_dir().join(format!("nestclick-{}.png", fastrand::u64(..)));
         let picture = noise(13, 7, 11);
         picture.save(&path).unwrap();
         let loaded = Picture::load(&path).unwrap();

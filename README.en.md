@@ -1,11 +1,12 @@
-# Klickwerk
+# NestClick
 
 [Deutsch](README.md)
 
-Klickwerk takes repetitive clicks and typing off your hands: auto clicker, macro recorder, image
-recognition and small scripts in one app for Windows. Free, open source, no account, no ads.
+NestClick takes repetitive clicks and typing off your hands: auto clicker, macro recorder, image
+recognition and small scripts in one app for Windows. Free, open source, no account, no ads. NestClick is
+part of [GameNest](https://gamenest.cc).
 
-**[Download](https://github.com/NoName1312a/klickwerk/releases/latest)**
+**[Download](https://github.com/NoName1312a/nestclick/releases/latest)**
 
 ![Clicker page; the paper roll at the bottom moves with every click](docs/bilder/en/klicker.png)
 
@@ -32,7 +33,7 @@ recognition and small scripts in one app for Windows. Free, open source, no acco
 ![A captured button with click point and search settings](docs/bilder/en/bild.png)
 
 **Triggers**
-- When an image appears or a pixel takes on a color, Klickwerk clicks it or starts a profile
+- When an image appears or a pixel takes on a color, NestClick clicks it or starts a profile
 
 **Scripts**
 - Simple commands such as `click`, `wait`, `loop` and `if image`
@@ -53,7 +54,7 @@ end
 **Anti-AFK**
 - Presses a key of your choice at the interval you set, from 0.1 seconds to 1 hour
 - For games and pages that count you as away after a while without input
-- The key goes to the window in front. While that is Klickwerk itself, it waits
+- The key goes to the window in front. While that is NestClick itself, it waits
 
 ![Anti-AFK with key and interval](docs/bilder/en/anti-afk.png)
 
@@ -66,7 +67,7 @@ end
 
 ## Install
 
-1. [Download `klickwerk.exe`](https://github.com/NoName1312a/klickwerk/releases/latest) and put it in
+1. [Download `nestclick.exe`](https://github.com/NoName1312a/nestclick/releases/latest) and put it in
    any folder.
 2. Start it. There is nothing to install.
 
@@ -74,7 +75,7 @@ The file is not signed, so Windows may show "Windows protected your PC". "More i
 take you past it. To be sure, compare the checksum on the download page or
 [build the app yourself](#build-it-yourself).
 
-Klickwerk is tested on Windows 11. Windows 10 from version 2004 on should work but is untested. It needs
+NestClick is tested on Windows 11. Windows 10 from version 2004 on should work but is untested. It needs
 Microsoft's WebView2 runtime, which comes with Windows 11.
 
 ## Hotkeys
@@ -92,8 +93,8 @@ These are the defaults; you can change them in the app:
 ## Good to know
 
 - **Online games:** many forbid automated clicks and keys, anti-AFK included, and ban accounts for
-  them. Klickwerk does not hide from such checks and never will. Read the rules first.
-- **Programs running as administrator** only accept clicks and hotkeys if Klickwerk runs as
+  them. NestClick does not hide from such checks and never will. Read the rules first.
+- **Programs running as administrator** only accept clicks and hotkeys if NestClick runs as
   administrator too. You can set that in the settings under "Starting". Windows then asks at every start.
   Switch it on only if you need it: macros and scripts then have the same rights.
 - **Exclusive fullscreen** often gives the image search nothing but a black picture. Borderless window
@@ -102,13 +103,17 @@ These are the defaults; you can change them in the app:
 
 ## Your data
 
-Everything stays on your PC, without telemetry. Profiles and images are in `%APPDATA%\de.klickwerk`.
+Everything stays on your PC, without telemetry. Profiles and images are in `%APPDATA%\cc.gamenest.click`.
 
-Klickwerk only goes online when you press "Check for updates" in the settings. It then asks GitHub for
+Up to version 0.5 the app was called Klickwerk. NestClick takes over its profiles, images and settings at the
+first start. The old folder `%APPDATA%\de.klickwerk` stays; you can delete it afterwards.
+
+NestClick only goes online when you press "Check for updates" in the settings. It then asks GitHub for
 the newest version. The download starts only if you agree, and the app is replaced only if the checksum
-is right. The code for this is in [`update.rs`](src-tauri/src/update.rs).
+is right. Klickwerk does not find updates under the new name: download NestClick by hand once. The code for
+this is in [`update.rs`](src-tauri/src/update.rs).
 
-Klickwerk reads key presses to notice its hotkeys. It only stores them while you record a macro. You can
+NestClick reads key presses to notice its hotkeys. It only stores them while you record a macro. You can
 check this in [`hooks.rs`](src-tauri/src/hooks.rs).
 
 ## Build it yourself
@@ -121,7 +126,7 @@ pnpm install
 pnpm tauri build --no-bundle
 ```
 
-The app ends up in `src-tauri/target/release/klickwerk.exe`.
+The app ends up in `src-tauri/target/release/nestclick.exe`.
 
 | Command | Purpose |
 |---|---|
@@ -134,10 +139,11 @@ Both languages stand next to each other in the code: `t("deutsch", "english")`.
 
 ## Contributing
 
-Bugs and ideas are welcome as [issues](https://github.com/NoName1312a/klickwerk/issues), improvements as
+Bugs and ideas are welcome as [issues](https://github.com/NoName1312a/nestclick/issues), improvements as
 pull requests. Anything that evades anti-cheat or disguises clicks will not be accepted.
 
 ## License
 
-[MIT](LICENSE): use, change and share Klickwerk for free, commercially too. The licenses of the
-components it uses are in `THIRD-PARTY-LICENSES.txt` next to every download.
+[MIT](LICENSE): use, change and share NestClick for free, commercially too. The typefaces Bricolage
+Grotesque, Hanken Grotesk and JetBrains Mono are under the SIL Open Font License. All licenses are in
+`THIRD-PARTY-LICENSES.txt` next to every download.
