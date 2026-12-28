@@ -1,0 +1,101 @@
+<script lang="ts">
+  import { app } from "../lib/app.svelte";
+  import type { Entry, Kind } from "../lib/types";
+  import HotkeyField from "./HotkeyField.svelte";
+  import Icon from "./Icon.svelte";
+
+  let {
+    entry,
+    startLabel = "Starten",
+    onduplicate,
+  }: { entry: Entry; startLabel?: string; onduplicate?: () => void } = $props();
+
+  const item = $derived(entry.item);
+  const kind = $derived(entry.kind === "image" ? null : (entry.kind as Kind));
+  const job = $derived(kind ? app.job(kind, item.id) : undefined);
+
+  let confirming = $state(false);
+
+  const save = () => app.save(entry);
+</script>
+
+<header>
+  <div class="title">
+    <input class="name" aria-label="Name" maxlength="60" bind:value={item.name} oninput={save} />
+    {#if confirming}
+      <button class="button danger" onclick={() => app.remove(entry.kind, item.id)}>
+        „{item.name}“ löschen
+      </button>
+      <button class="button" onclick={() => (confirming = false)}>Behalten</button>
+    {:else}
+      {#if onduplicate}
+        <button class="button quiet square" title="Kopie anlegen" aria-label="Kopie anlegen" onclick={onduplicate}>
+          <Icon name="copy" />
+        </button>
+      {/if}
+      <button class="button quiet square" title="Löschen" aria-label="Löschen" onclick={() => (confirming = true)}>
+        <Icon name="trash" />
+      </button>
+    {/if}
+  </div>
+  {#if kind && "hotkey" in item}
+    <div class="row">
+      <button
+        class={["button start", { main: !job, running: job }]}
+        onclick={() => app.toggle(kind, item.id)}
+      >
+        <Icon name={job ? "stop" : "play"} />
+        {job ? "Stoppen" : startLabel}
+      </button>
+      <HotkeyField
+        value={item.hotkey}
+        owner={item.id}
+        label="Hotkey"
+        onchange={(hotkey) => {
+          item.hotkey = hotkey;
+          save();
+        }}
+      />
+    </div>
+  {/if}
+</header>
+
+<style>
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .name {
+    flex: 1;
+    min-width: 0;
+    margin-left: -8px;
+    padding: 2px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: none;
+    font-size: 25px;
+    font-weight: 600;
+    user-select: text;
+  }
+
+  .name:hover {
+    border-color: var(--line);
+  }
+
+  .name:focus {
+    background: var(--field);
+  }
+
+  .start {
+    min-width: 128px;
+  }
+</style>

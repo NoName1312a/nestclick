@@ -1,0 +1,24 @@
+import { invoke } from "@tauri-apps/api/core";
+import type { Data, Entry, Kind, Point, Problem, Rect, Settings, Status, TestResult } from "./types";
+
+export const api = {
+  load: () => invoke<[Data, Status]>("load"),
+  save: (entry: Entry) => invoke<void>("save", { entry }),
+  saveSettings: (settings: Settings) => invoke<void>("save_settings", { settings }),
+  remove: (kind: Kind, id: string) => invoke<void>("remove", { kind, id }),
+  removeImage: (id: string) => invoke<void>("remove_image", { id }),
+  start: (kind: Kind, id: string) => invoke<void>("start", { kind, id }),
+  stop: (kind: Kind, id: string) => invoke<void>("stop", { kind, id }),
+  stopAll: () => invoke<void>("stop_all"),
+  togglePause: () => invoke<void>("toggle_pause"),
+  toggleRecording: () => invoke<void>("toggle_recording"),
+  askHotkey: () => invoke<string | null>("ask_hotkey"),
+  stopAsking: () => invoke<void>("stop_asking"),
+  pickPoint: () => invoke<[Point, string] | null>("pick_point"),
+  pickArea: () => invoke<Rect | null>("pick_area"),
+  captureImage: () => invoke<void>("capture_image"),
+  importImage: (name: string, png: string) => invoke<void>("import_image", { name, png }),
+  imageUrl: (id: string) => invoke<string>("image_url", { id }),
+  testImage: (id: string) => invoke<TestResult>("test_image", { id }),
+  checkScript: (text: string) => invoke<Problem[]>("check_script", { text }),
+};

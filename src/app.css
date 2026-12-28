@@ -1,0 +1,255 @@
+:root {
+  --chassis: #d3dde1;
+  --panel: #f1f5f6;
+  --field: #ffffff;
+  --line: #b4c3c9;
+  --ink: #12262e;
+  --ink-soft: #465e68;
+  --action: #0e4c5c;
+  --action-hover: #0a3b48;
+  --on-action: #ffffff;
+  --tint: #dbe8ea;
+  --run: #f2b21b;
+  --on-run: #2a1f00;
+  --stop: #b3261e;
+  --on-stop: #ffffff;
+  --paper: #fafcfc;
+  --hole: #0e4c5c;
+  --radius: 6px;
+  color-scheme: light;
+
+  /* Bahnschrift is the DIN that comes with Windows; width and weight are adjustable. */
+  font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --chassis: #0e2932;
+    --panel: #15363f;
+    --field: #0b2129;
+    --line: #33596a;
+    --ink: #e7f0f2;
+    --ink-soft: #a5bec6;
+    --action: #8fd0dd;
+    --action-hover: #aedfe8;
+    --on-action: #08222a;
+    --tint: #1f4854;
+    --run: #f5bc33;
+    --stop: #c93a2f;
+    --paper: #c3d3d8;
+    --hole: #0e2932;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --chassis: #0e2932;
+  --panel: #15363f;
+  --field: #0b2129;
+  --line: #33596a;
+  --ink: #e7f0f2;
+  --ink-soft: #a5bec6;
+  --action: #8fd0dd;
+  --action-hover: #aedfe8;
+  --on-action: #08222a;
+  --tint: #1f4854;
+  --run: #f5bc33;
+  --stop: #c93a2f;
+  --paper: #c3d3d8;
+  --hole: #0e2932;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--panel);
+  color: var(--ink);
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--field);
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--action);
+}
+
+.button:active:not(:disabled) {
+  background: var(--tint);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.button.main {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 600;
+}
+
+.button.main:hover:not(:disabled) {
+  background: var(--action-hover);
+}
+
+.button.running {
+  border-color: var(--run);
+  background: var(--run);
+  color: var(--on-run);
+  font-weight: 600;
+}
+
+.button.danger {
+  border-color: var(--stop);
+  background: var(--stop);
+  color: var(--on-stop);
+  font-weight: 600;
+}
+
+.button.quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+.button.quiet:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+.button.square {
+  width: 34px;
+  padding: 0;
+}
+
+.input {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--field);
+  user-select: text;
+}
+
+.input:hover {
+  border-color: var(--action);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--stop);
+}
+
+select.input {
+  padding-right: 6px;
+}
+
+.hint {
+  max-width: 62ch;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.problem {
+  color: var(--stop);
+  font-size: 14px;
+}
+
+:root[data-theme="dark"] .problem {
+  color: #ff9d92;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .problem {
+    color: #ff9d92;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Form: labels on the left, controls on the right. */
+.form {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 18px 20px;
+  align-items: start;
+}
+
+.form > .label {
+  padding-top: 6px;
+  color: var(--ink-soft);
+}
+
+.form .stack {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background: var(--line) content-box;
+}

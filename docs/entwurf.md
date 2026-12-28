@@ -1,0 +1,71 @@
+# Klickwerk: Entwurf
+
+Stand: 28.12.2026
+
+## Wofür
+
+Eine eigene Windows-App für automatische Klicks, aufgezeichnete Makros, Bilderkennung und kleine
+Skripte. Sie ist kostenlos und quelloffen. Alles bleibt auf dem PC: kein Konto, kein Netz, keine
+Telemetrie.
+
+Anregung war die öffentliche Funktionsliste von „AutoClick Pro“ auf Steam. Name, Oberfläche und Code
+sind eigenständig.
+
+## Umfang von 0.1
+
+- **Klicker:** 1 ms bis 1 Stunde oder zufälliger Abstand, linke/rechte/mittlere Taste, einfach oder
+  doppelt, am Cursor oder an fester Position mit Streuung, Klicklimit.
+- **Makros:** Maus, Scrollen und Tasten aufnehmen, Schritte bearbeiten, 0,1- bis 10-faches Tempo,
+  einmal, mehrmals oder endlos.
+- **Bilder:** Ausschnitt vom eingefrorenen Bildschirm aufnehmen oder PNG laden; Toleranz,
+  Mindestübereinstimmung, Suchbereich, Klickpunkt und Test.
+- **Auslöser:** Wenn ein Bild erscheint oder ein Pixel eine Farbe annimmt: anklicken oder Profil starten.
+- **Skripte:** siehe [skripte.md](skripte.md).
+- **Bedienung:** Hotkey (Taste oder Maustaste) je Profil, dazu Aufnahme, Pause, Bild aufnehmen und
+  Not-Stopp; Tray.
+
+Später: Controller, App-Profile, Textkürzel, Linux/SteamOS, Installer mit Signatur, weitere Sprachen.
+
+## Nicht vorgesehen
+
+Anti-Cheat umgehen. Simulierte Eingaben sind als solche erkennbar, und das bleibt so.
+
+## Ansätze
+
+| Ansatz | Für | Gegen |
+|---|---|---|
+| **Tauri + Rust + Svelte (gewählt)** | genaue Zeiten, direkter Zugriff auf Windows, kleine App | Windows-Aufrufe von Hand |
+| Python | schnell geschrieben | große, träge App, ungenaue Zeiten |
+| Electron | viel fertige Oberfläche | groß, Eingaben und Hooks brauchen trotzdem native Module |
+
+## Aufbau
+
+| Datei (`src-tauri/src`) | Aufgabe |
+|---|---|
+| `model.rs` | Gespeicherte Daten |
+| `store.rs` | Laden und Speichern (`%APPDATA%\de.klickwerk`) |
+| `keys.rs` | Tastennamen und Hotkeys |
+| `input.rs` | Eingaben senden |
+| `hooks.rs` | Tastatur und Maus mitlesen: Hotkeys, Aufnahme |
+| `recorder.rs` | Rohereignisse zu Makroschritten zusammenfassen |
+| `run.rs` | Genaues Warten, Pause, Stopp, gehaltene Tasten |
+| `clicker.rs`, `playback.rs`, `script.rs`, `trigger.rs` | Die vier Arten von Läufen |
+| `core.rs` | Läufe starten und stoppen, Aufnahme, Bildsuche, Status melden |
+| `screen.rs` | Bildschirm lesen, Bild suchen |
+| `overlay.rs` | Bereich, Punkt oder Farbe auf dem eingefrorenen Bildschirm wählen |
+
+Entscheidungen:
+
+- Koordinaten sind echte Pixel des gesamten Desktops. Monitore links vom Hauptmonitor haben negative Werte.
+- Jeder Lauf ist ein eigener Thread. Er merkt sich, was er gedrückt hält, und lässt es bei Stopp,
+  Pause und Fehler los.
+- Eigene Eingaben tragen eine Markierung. Hotkeys und Aufnahme ignorieren sie.
+- Während einer Bildsuche ist das eigene Fenster für die Bildschirmaufnahme unsichtbar. Sonst fände
+  die Suche die Vorschaubilder der App.
+- Nach dem Start der App läuft nichts von allein.
+
+## Gestaltung
+
+Bild: die Notenrolle eines mechanischen Klaviers. Ein Makro ist eine Rolle mit gestanzten Löchern, und
+unten im Fenster läuft die Rolle live mit. Schrift ist Bahnschrift (DIN, in Windows enthalten). Petrol
+trägt die Bedienung, Gelb heißt „läuft“, Rot heißt „Aufnahme“ oder „Stopp“.

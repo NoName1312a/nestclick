@@ -1,0 +1,131 @@
+# Klickwerk
+
+[English](README.en.md)
+
+Klickwerk nimmt dir wiederkehrende Klicks und Eingaben ab: Auto-Klicker, Makro-Rekorder,
+Bilderkennung und kleine Skripte in einer App für Windows. Kostenlos, quelloffen, ohne Konto und ohne
+Werbung.
+
+**[Herunterladen](https://github.com/NoName1312a/klickwerk/releases/latest)**
+
+![Klicker-Seite, unten läuft die Rolle mit jedem Klick mit](docs/bilder/klicker.png)
+
+## Was es kann
+
+**Klicken**
+- Abstand von 1 ms bis 1 Stunde, gleichmäßig oder zufällig
+- Linke, mittlere oder rechte Taste, einfach oder doppelt
+- Am Mauszeiger oder an einer festen Stelle, auf Wunsch mit Streuung
+- Endlos oder nach einer bestimmten Anzahl Schluss
+
+**Makros aufnehmen und abspielen**
+- Nimmt Mausbewegung, Klicks, Mausrad und Tasten auf
+- Jeden Schritt ändern, verschieben, verdoppeln oder löschen, mit Rückgängig
+- 0,1- bis 10-faches Tempo, einmal, mehrmals oder endlos
+
+![Ein Makro als Rolle mit gestanzten Löchern und als Liste](docs/bilder/makro.png)
+
+**Bilder erkennen**
+- Ausschnitt vom Bildschirm aufnehmen oder PNG laden
+- Sucht auf allen Monitoren oder in einem festgelegten Bereich
+- Erlaubte Abweichung und Klickpunkt einstellen und gleich testen
+
+![Ein aufgenommener Knopf mit Klickpunkt und Sucheinstellungen](docs/bilder/bild.png)
+
+**Auslöser**
+- Erscheint ein Bild oder nimmt ein Pixel eine Farbe an, klickt Klickwerk dorthin oder startet ein Profil
+
+**Skripte**
+- Einfache Befehle wie `click`, `wait`, `loop` und `if image`
+- Fehler werden beim Tippen angezeigt, ein Protokoll zeigt den Ablauf
+- [Alle Befehle](docs/skripte.md)
+
+```
+# Belohnung abholen, sobald sie erscheint
+loop
+  wait image "Belohnung"
+  click image "Belohnung"
+  wait 1-2s
+end
+```
+
+![Skript-Editor mit Befehlsliste](docs/bilder/skript.png)
+
+**Alles im Griff**
+- Eigene Hotkeys für jedes Profil, auch auf Maustasten
+- Not-Stopp beendet sofort alles und lässt gehaltene Tasten los
+- Läuft im Infobereich weiter, helles und dunkles Design
+
+## Installieren
+
+1. [`klickwerk.exe` herunterladen](https://github.com/NoName1312a/klickwerk/releases/latest) und in
+   einen Ordner deiner Wahl legen.
+2. Starten. Eine Installation ist nicht nötig.
+
+Die Datei ist nicht signiert. Windows kann deshalb „Der Computer wurde durch Windows geschützt“ melden.
+Über „Weitere Informationen“ und „Trotzdem ausführen“ geht es weiter. Wer sichergehen will, vergleicht
+die Prüfsumme auf der Download-Seite oder [baut die App selbst](#selbst-bauen).
+
+Getestet ist Klickwerk unter Windows 11. Unter Windows 10 ab Version 2004 sollte es laufen, das ist aber
+ungeprüft. Nötig ist die WebView2-Laufzeit von Microsoft, die bei Windows 11 dabei ist.
+
+## Hotkeys
+
+So sind sie am Anfang belegt, ändern kannst du sie in der App:
+
+| Taste | Wirkung |
+|---|---|
+| F6 | Klicker 1 an und aus |
+| F7 | Makro-Aufnahme an und aus |
+| F9 | Pause |
+| F10 | Not-Stopp |
+| Strg + Umschalt + F8 | Bild vom Bildschirm aufnehmen |
+
+## Gut zu wissen
+
+- **Online-Spiele:** Viele verbieten automatische Klicks und sperren dafür Konten. Klickwerk verbirgt
+  sich nicht vor solchen Prüfungen, und das bleibt so. Schau vorher in die Regeln.
+- **Programme mit Administratorrechten** nehmen Klicks nur an, wenn auch Klickwerk als Administrator
+  läuft.
+- **Exklusives Vollbild** liefert der Bildsuche oft nur ein schwarzes Bild. Randloses Fenster hilft.
+- **Passwörter** gehören nicht in ein Makro. Aufgenommene Tasten werden lesbar gespeichert.
+
+## Deine Daten
+
+Alles bleibt auf deinem PC. Klickwerk enthält keinen Code für Netzwerkverbindungen, keine Telemetrie
+und keine automatischen Updates. Profile und Bilder liegen in `%APPDATA%\de.klickwerk`.
+
+Für die Hotkeys liest Klickwerk Tastendrücke mit. Gespeichert werden sie nur, während du ein Makro
+aufnimmst. Nachlesen kannst du das in [`hooks.rs`](src-tauri/src/hooks.rs).
+
+## Selbst bauen
+
+Nötig sind [Node.js](https://nodejs.org), [pnpm](https://pnpm.io) und
+[Rust](https://rustup.rs) mit den Microsoft C++ Build Tools.
+
+```powershell
+pnpm install
+pnpm tauri build --no-bundle
+```
+
+Die App liegt danach in `src-tauri/target/release/klickwerk.exe`.
+
+| Befehl | Zweck |
+|---|---|
+| `pnpm tauri dev` | App zum Entwickeln starten |
+| `pnpm check` | Typen prüfen |
+| `pnpm test` | Tests der Oberfläche |
+| `cargo test` in `src-tauri` | Tests des Kerns |
+
+Mit der Umgebungsvariable `KLICKWERK_DATEN` nimmt die App einen anderen Datenordner, zum Beispiel zum
+Ausprobieren. Aufbau und Entscheidungen stehen im [Entwurf](docs/entwurf.md).
+
+## Mitmachen
+
+Fehler und Wünsche gern als [Issue](https://github.com/NoName1312a/klickwerk/issues), Verbesserungen
+als Pull Request. Nicht aufgenommen wird alles, was Anti-Cheat umgeht oder Klicks tarnt.
+
+## Lizenz
+
+[MIT](LICENSE): Du darfst Klickwerk kostenlos nutzen, ändern und weitergeben, auch kommerziell. Die
+Lizenzen der verwendeten Bausteine liegen als `THIRD-PARTY-LICENSES.txt` neben jedem Download.

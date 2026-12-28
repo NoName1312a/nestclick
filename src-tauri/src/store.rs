@@ -1,0 +1,166 @@
+//! Loads and saves everything in one folder: `daten.json` and the pictures.
+
+use std::fs;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+
+use crate::model::{Data, Entry, Kind};
+
+pub struct Store {
+    folder: PathBuf,
+    pub data: Data,
+}
+
+impl Store {
+    /// Opens the folder. A file that cannot be read is put aside and not overwritten; the message
+    /// says so.
+    pub fn open(folder: &Path) -> Result<(Store, Option<String>), String> {
+        fs::create_dir_all(folder.join("images"))
+            .map_err(|e| format!("Der Ordner {} lässt sich nicht anlegen: {e}", folder.display()))?;
+        let path = folder.join("daten.json");
+        let mut notice = None;
+        let data = match fs::read(&path) {
+            Ok(text) => serde_json::from_slice(&text).unwrap_or_else(|e| {
+                let aside = folder.join("daten.defekt.json");
+                let _ = fs::rename(&path, &aside);
+                notice = Some(format!(
+                    "Die gespeicherten Profile waren nicht lesbar ({e}). Die Datei liegt jetzt als \
+                     daten.defekt.json im selben Ordner."
+                ));
+                first_start()
+            }),
+            Err(e) if e.kind() == ErrorKind::NotFound => first_start(),
+            // Starting empty here would overwrite the profiles with the next change.
+            Err(e) => return Err(format!("{} lässt sich nicht lesen: {e}", path.display())),
+        };
+        Ok((Store { folder: folder.to_path_buf(), data }, notice))
+    }
+
+    pub fn save(&self) -> Result<(), String> {
+        let failed = |e: std::io::Error| format!("Speichern hat nicht geklappt: {e}");
+        let text = serde_json::to_string(&self.data).expect("the data is plain");
+        // Written next to it first, so a crash never leaves half a file.
+        let draft = self.folder.join("daten.json.neu");
+        fs::write(&draft, text).map_err(failed)?;
+        fs::rename(&draft, self.folder.join("daten.json")).map_err(failed)
+    }
+
+    pub fn image_path(&self, id: &str) -> Result<PathBuf, String> {
+        // The id becomes a file name and comes from the window.
+        if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+            return Err("Diese Bildkennung ist ungültig.".into());
+        }
+        Ok(self.folder.join("images").join(format!("{id}.png")))
+    }
+
+    pub fn put(&mut self, entry: Entry) -> Result<(), String> {
+        fn upsert<T>(list: &mut Vec<T>, item: T, same: impl Fn(&T, &T) -> bool) {
+            match list.iter_mut().find(|old| same(old, &item)) {
+                Some(old) => *old = item,
+                None => list.push(item),
+            }
+        }
+        let data = &mut self.data;
+        match entry.checked() {
+            Entry::Clicker(item) => upsert(&mut data.clickers, item, |a, b| a.id == b.id),
+            Entry::Macro(item) => upsert(&mut data.macros, item, |a, b| a.id == b.id),
+            Entry::Script(item) => upsert(&mut data.scripts, item, |a, b| a.id == b.id),
+            Entry::Image(item) => upsert(&mut data.images, item, |a, b| a.id == b.id),
+            Entry::Trigger(item) => upsert(&mut data.triggers, item, |a, b| a.id == b.id),
+        }
+        self.save()
+    }
+
+    pub fn remove(&mut self, kind: Kind, id: &str) -> Result<(), String> {
+        let data = &mut self.data;
+        match kind {
+            Kind::Clicker => data.clickers.retain(|i| i.id != id),
+            Kind::Macro => data.macros.retain(|i| i.id != id),
+            Kind::Script => data.scripts.retain(|i| i.id != id),
+            Kind::Trigger => data.triggers.retain(|i| i.id != id),
+        }
+        self.save()
+    }
+
+    pub fn remove_image(&mut self, id: &str) -> Result<(), String> {
+        let path = self.image_path(id)?;
+        self.data.images.retain(|i| i.id != id);
+        self.save()?;
+        let _ = fs::remove_file(path);
+        Ok(())
+    }
+}
+
+fn first_start() -> Data {
+    let clicker = crate::model::Clicker {
+        id: new_id(),
+        name: "Klicker 1".into(),
+        hotkey: Some("f6".into()),
+        ..Default::default()
+    };
+    Data { clickers: vec![clicker], ..Default::default() }
+}
+
+pub fn new_id() -> String {
+    format!("{:016x}", fastrand::u64(..))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::Script;
+
+    struct Folder(PathBuf);
+
+    impl Folder {
+        fn new() -> Folder {
+            Folder(std::env::temp_dir().join(format!("klickwerk-test-{}", new_id())))
+        }
+    }
+
+    impl Drop for Folder {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn everything_is_there_again_after_a_restart() {
+        let folder = Folder::new();
+        let (mut store, _) = Store::open(&folder.0).unwrap();
+        assert_eq!(store.data.clickers[0].hotkey.as_deref(), Some("f6"));
+        let script = Script { id: "s1".into(), name: "Test".into(), ..Default::default() };
+        store.put(Entry::Script(script.clone())).unwrap();
+        store.put(Entry::Script(Script { text: "click".into(), ..script })).unwrap();
+
+        let (mut again, notice) = Store::open(&folder.0).unwrap();
+        assert_eq!(notice, None);
+        assert_eq!(again.data, store.data);
+        assert_eq!(again.data.scripts.len(), 1);
+        assert_eq!(again.data.scripts[0].text, "click");
+        again.remove(Kind::Script, "s1").unwrap();
+        assert!(Store::open(&folder.0).unwrap().0.data.scripts.is_empty());
+    }
+
+    #[test]
+    fn a_broken_file_is_kept_aside() {
+        let folder = Folder::new();
+        fs::create_dir_all(&folder.0).unwrap();
+        fs::write(folder.0.join("daten.json"), "{ kaputt").unwrap();
+        let (store, notice) = Store::open(&folder.0).unwrap();
+        assert!(notice.is_some());
+        store.save().unwrap();
+        let aside = fs::read_to_string(folder.0.join("daten.defekt.json")).unwrap();
+        assert_eq!(aside, "{ kaputt");
+    }
+
+    #[test]
+    fn image_ids_cannot_leave_the_folder() {
+        let folder = Folder::new();
+        let (store, _) = Store::open(&folder.0).unwrap();
+        assert!(store.image_path("0a-1b").is_ok());
+        for wrong in ["", "../x", "a/b", "c:\\x", "a.b"] {
+            assert!(store.image_path(wrong).is_err(), "{wrong}");
+        }
+    }
+}
