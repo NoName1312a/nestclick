@@ -6,6 +6,7 @@
     image: "M3 6V3h3M14 3h3v3M17 14v3h-3M6 17H3v-3M7 7.5h6v5H7z",
     trigger: "M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5zM10 8v4M8 10h4",
     script: "M7 5l-4 5 4 5M13 5l4 5-4 5",
+    afk: "M3 5h6l-6 7h6M12 10h5l-5 6h5",
     settings: "M3 6h8M15 6h2M3 14h2M9 14h8M11 4v4M5 12v4",
     plus: "M10 4v12M4 10h12",
     edit: "M4 16l1-4 8.5-8.5 3 3L8 15z",

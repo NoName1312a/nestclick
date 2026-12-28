@@ -88,6 +88,7 @@ impl Store {
             Entry::Clicker(item) => upsert(&mut data.clickers, item, |a, b| a.id == b.id),
             Entry::Macro(item) => upsert(&mut data.macros, item, |a, b| a.id == b.id),
             Entry::Script(item) => upsert(&mut data.scripts, item, |a, b| a.id == b.id),
+            Entry::Afk(item) => upsert(&mut data.afks, item, |a, b| a.id == b.id),
             Entry::Image(item) => upsert(&mut data.images, item, |a, b| a.id == b.id),
             Entry::Trigger(item) => upsert(&mut data.triggers, item, |a, b| a.id == b.id),
         }
@@ -100,6 +101,7 @@ impl Store {
             Kind::Clicker => data.clickers.retain(|i| i.id != id),
             Kind::Macro => data.macros.retain(|i| i.id != id),
             Kind::Script => data.scripts.retain(|i| i.id != id),
+            Kind::Afk => data.afks.retain(|i| i.id != id),
             Kind::Trigger => data.triggers.retain(|i| i.id != id),
         }
         self.save()

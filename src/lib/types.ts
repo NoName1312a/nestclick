@@ -1,7 +1,7 @@
 // The shapes from src-tauri/src/model.rs and core.rs.
 
 export type Button = "left" | "right" | "middle" | "x1" | "x2";
-export type Kind = "clicker" | "macro" | "script" | "trigger";
+export type Kind = "clicker" | "macro" | "script" | "afk" | "trigger";
 export type Point = { x: number; y: number };
 export type Rect = Point & { w: number; h: number };
 
@@ -45,6 +45,14 @@ export type Macro = {
 
 export type Script = { id: string; name: string; hotkey: string | null; text: string };
 
+export type Afk = {
+  id: string;
+  name: string;
+  hotkey: string | null;
+  key: string;
+  intervalMs: number;
+};
+
 export type Picture = {
   id: string;
   name: string;
@@ -87,6 +95,7 @@ export type Data = {
   clickers: Clicker[];
   macros: Macro[];
   scripts: Script[];
+  afks: Afk[];
   images: Picture[];
   triggers: Trigger[];
   settings: Settings;
@@ -96,6 +105,7 @@ export type Entry =
   | { kind: "clicker"; item: Clicker }
   | { kind: "macro"; item: Macro }
   | { kind: "script"; item: Script }
+  | { kind: "afk"; item: Afk }
   | { kind: "image"; item: Picture }
   | { kind: "trigger"; item: Trigger };
 

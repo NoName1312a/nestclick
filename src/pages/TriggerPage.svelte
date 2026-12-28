@@ -16,6 +16,7 @@
     { kind: "clicker", label: t("Klicker", "Clickers") },
     { kind: "macro", label: t("Makros", "Macros") },
     { kind: "script", label: t("Skripte", "Scripts") },
+    { kind: "afk", label: "Anti-AFK" },
   ]);
 
   const item = $derived(app.current("trigger"));

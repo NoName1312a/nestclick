@@ -50,6 +50,13 @@ end
 
 ![Script editor with command list](docs/bilder/en/skript.png)
 
+**Anti-AFK**
+- Presses a key of your choice at the interval you set, from 0.1 seconds to 1 hour
+- For games and pages that count you as away after a while without input
+- The key goes to the window in front. While that is Klickwerk itself, it waits
+
+![Anti-AFK with key and interval](docs/bilder/en/anti-afk.png)
+
 **Staying in control**
 - A hotkey for every profile, mouse buttons included
 - The emergency stop ends everything at once and releases held keys
@@ -84,8 +91,8 @@ These are the defaults; you can change them in the app:
 
 ## Good to know
 
-- **Online games:** many forbid automated clicks and ban accounts for them. Klickwerk does not hide from
-  such checks and never will. Read the rules first.
+- **Online games:** many forbid automated clicks and keys, anti-AFK included, and ban accounts for
+  them. Klickwerk does not hide from such checks and never will. Read the rules first.
 - **Programs running as administrator** only accept clicks and hotkeys if Klickwerk runs as
   administrator too. You can set that in the settings under "Starting". Windows then asks at every start.
   Switch it on only if you need it: macros and scripts then have the same rights.

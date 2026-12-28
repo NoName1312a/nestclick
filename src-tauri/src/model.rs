@@ -6,6 +6,8 @@ use crate::lang::{tr, Language};
 
 pub const MIN_INTERVAL_MS: f64 = 1.0;
 pub const MAX_INTERVAL_MS: f64 = 3_600_000.0;
+/// Leaves room for holding the key and letting it go.
+pub const MIN_AFK_INTERVAL_MS: f64 = 100.0;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -242,6 +244,29 @@ impl Default for Trigger {
     }
 }
 
+/// Presses a key now and then, so that a game or a page does not think nobody is there.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Afk {
+    pub id: String,
+    pub name: String,
+    pub hotkey: Option<String>,
+    pub key: String,
+    pub interval_ms: f64,
+}
+
+impl Default for Afk {
+    fn default() -> Self {
+        Afk {
+            id: String::new(),
+            name: String::new(),
+            hotkey: None,
+            key: "space".into(),
+            interval_ms: 60_000.0,
+        }
+    }
+}
+
 /// The things that can run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -249,6 +274,7 @@ pub enum Kind {
     Clicker,
     Macro,
     Script,
+    Afk,
     Trigger,
 }
 
@@ -287,6 +313,7 @@ pub struct Data {
     pub clickers: Vec<Clicker>,
     pub macros: Vec<Macro>,
     pub scripts: Vec<Script>,
+    pub afks: Vec<Afk>,
     pub images: Vec<Image>,
     pub triggers: Vec<Trigger>,
     pub settings: Settings,
@@ -299,6 +326,7 @@ pub enum Entry {
     Clicker(Clicker),
     Macro(Macro),
     Script(Script),
+    Afk(Afk),
     Image(Image),
     Trigger(Trigger),
 }
@@ -333,6 +361,9 @@ impl Entry {
                 t.cooldown_ms = finite(t.cooldown_ms, 0.0, MAX_INTERVAL_MS);
                 t.every_ms = finite(t.every_ms, 50.0, 60_000.0);
             }
+            Entry::Afk(a) => {
+                a.interval_ms = finite(a.interval_ms, MIN_AFK_INTERVAL_MS, MAX_INTERVAL_MS);
+            }
             Entry::Script(_) => {}
         }
         self
@@ -361,6 +392,7 @@ mod tests {
     fn old_files_without_new_fields_still_load() {
         let data: Data = serde_json::from_str(r#"{"clickers":[{"id":"a","name":"X"}]}"#).unwrap();
         assert_eq!(data.clickers[0].interval_ms, 100.0);
+        assert_eq!(data.afks, []);
         assert_eq!(data.settings, Settings::default());
     }
 
@@ -391,5 +423,10 @@ mod tests {
             unreachable!()
         };
         assert_eq!(m.speed, 0.1);
+        let Entry::Afk(a) = (Entry::Afk(Afk { interval_ms: 3.0, ..Default::default() })).checked()
+        else {
+            unreachable!()
+        };
+        assert_eq!(a.interval_ms, 100.0);
     }
 }

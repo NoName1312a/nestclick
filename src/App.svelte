@@ -4,6 +4,7 @@
   import { app, type Page } from "./lib/app.svelte";
   import { lang, t } from "./lib/lang.svelte";
   import { update } from "./lib/update.svelte";
+  import AfkPage from "./pages/AfkPage.svelte";
   import ClickerPage from "./pages/ClickerPage.svelte";
   import ImagePage from "./pages/ImagePage.svelte";
   import MacroPage from "./pages/MacroPage.svelte";
@@ -11,13 +12,25 @@
   import SettingsPage from "./pages/SettingsPage.svelte";
   import TriggerPage from "./pages/TriggerPage.svelte";
 
-  const pages: { page: Page; label: string }[] = $derived([
-    { page: "clicker", label: t("Klicker", "Clickers") },
-    { page: "macro", label: t("Makros", "Macros") },
-    { page: "image", label: t("Bilder", "Images") },
-    { page: "trigger", label: t("Auslöser", "Triggers") },
-    { page: "script", label: t("Skripte", "Scripts") },
-    { page: "settings", label: t("Einstellungen", "Settings") },
+  type Link = { page: Page; label: string };
+
+  const groups: { title: string; links: Link[] }[] = $derived([
+    {
+      title: "Tools",
+      links: [
+        { page: "clicker", label: t("Klicker", "Clickers") },
+        { page: "macro", label: t("Makros", "Macros") },
+        { page: "script", label: t("Skripte", "Scripts") },
+        { page: "afk", label: "Anti-AFK" },
+      ],
+    },
+    {
+      title: t("Bildschirm", "Screen"),
+      links: [
+        { page: "trigger", label: t("Auslöser", "Triggers") },
+        { page: "image", label: t("Bilder", "Images") },
+      ],
+    },
   ]);
 
   $effect(() => {
@@ -31,18 +44,28 @@
   });
 </script>
 
+{#snippet link({ page, label }: Link)}
+  <button aria-current={app.page === page ? "page" : undefined} onclick={() => (app.page = page)}>
+    <Icon name={page} />
+    {label}
+    {#if app.status.jobs.some((job) => job.kind === page)}
+      <span class="live" title={t("Läuft", "Running")}></span>
+    {/if}
+  </button>
+{/snippet}
+
 <div class="shell">
   <nav aria-label={t("Bereiche", "Sections")}>
     <p class="mark">Klickwerk</p>
-    {#each pages as { page, label } (page)}
-      <button aria-current={app.page === page ? "page" : undefined} onclick={() => (app.page = page)}>
-        <Icon name={page} />
-        {label}
-        {#if app.status.jobs.some((job) => job.kind === page)}
-          <span class="live" title={t("Läuft", "Running")}></span>
-        {/if}
-      </button>
+    {#each groups as { title, links }, i (i)}
+      <div class="group" role="group" aria-labelledby="group-{i}">
+        <p class="title" id="group-{i}">{title}</p>
+        {#each links as item (item.page)}{@render link(item)}{/each}
+      </div>
     {/each}
+    <div class="group last">
+      {@render link({ page: "settings", label: t("Einstellungen", "Settings") })}
+    </div>
     <p class="version">Version {update.own}</p>
   </nav>
 
@@ -57,6 +80,8 @@
       <TriggerPage />
     {:else if app.page === "script"}
       <ScriptPage />
+    {:else if app.page === "afk"}
+      <AfkPage />
     {:else}
       <SettingsPage />
     {/if}
@@ -92,18 +117,36 @@
   nav {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 14px;
+    min-height: 0;
     padding: 16px 10px;
+    overflow-y: auto;
     border-right: 1px solid var(--line);
     background: var(--chassis);
   }
 
   .mark {
-    padding: 0 10px 16px;
+    padding: 0 10px;
     font-size: 23px;
     font-stretch: 78%;
     font-weight: 700;
     line-height: 34px;
+  }
+
+  .group {
+    display: grid;
+    gap: 2px;
+  }
+
+  .group.last {
+    margin-top: auto;
+  }
+
+  .title {
+    padding: 0 10px 2px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
   }
 
   nav button {
@@ -128,7 +171,6 @@
   }
 
   .version {
-    margin-top: auto;
     padding: 0 10px;
     color: var(--ink-soft);
     font-size: 12px;
@@ -175,6 +217,18 @@
 
     main :global(.split) {
       grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+
+  /* The lowest window still shows every entry without scrolling. */
+  @media (max-height: 680px) {
+    nav {
+      gap: 8px;
+      padding-block: 10px;
+    }
+
+    nav button {
+      min-height: 34px;
     }
   }
 

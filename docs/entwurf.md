@@ -24,7 +24,8 @@ sind eigenständig.
 - **Bedienung:** Hotkey (Taste oder Maustaste) je Profil, dazu Aufnahme, Pause, Bild aufnehmen und
   Not-Stopp; Tray.
 
-Seit 0.2 gibt es die App auch auf Englisch, seit 0.3 mit Updates auf Knopfdruck.
+Seit 0.2 gibt es die App auch auf Englisch, seit 0.3 mit Updates auf Knopfdruck. 0.5 brachte
+Anti-AFK und eine Navigation in Gruppen: Tools, Bildschirm und die Einstellungen.
 
 Später: Controller, App-Profile, Textkürzel, Linux/SteamOS, Installer mit Signatur, weitere Sprachen.
 
@@ -52,7 +53,7 @@ Anti-Cheat umgehen. Simulierte Eingaben sind als solche erkennbar, und das bleib
 | `hooks.rs` | Tastatur und Maus mitlesen: Hotkeys, Aufnahme |
 | `recorder.rs` | Rohereignisse zu Makroschritten zusammenfassen |
 | `run.rs` | Genaues Warten, Pause, Stopp, gehaltene Tasten |
-| `clicker.rs`, `playback.rs`, `script.rs`, `trigger.rs` | Die vier Arten von Läufen |
+| `clicker.rs`, `playback.rs`, `script.rs`, `afk.rs`, `trigger.rs` | Die fünf Arten von Läufen |
 | `core.rs` | Läufe starten und stoppen, Aufnahme, Bildsuche, Status melden |
 | `screen.rs` | Bildschirm lesen, Bild suchen |
 | `overlay.rs` | Bereich, Punkt oder Farbe auf dem eingefrorenen Bildschirm wählen |
@@ -68,6 +69,8 @@ Entscheidungen:
 - Als Administrator startet Klickwerk nur, wenn es so eingestellt ist, und immer mit der Nachfrage von
   Windows. Eine Aufgabe in der Aufgabenplanung käme ohne aus, gäbe die Rechte aber jedem Programm, das
   die `klickwerk.exe` austauscht. Wer ablehnt, bekommt Klickwerk mit normalen Rechten.
+- Anti-AFK drückt eine Taste in festem Abstand und tut nicht so, als wäre es ein Mensch. Solange das
+  eigene Fenster vorn ist, wartet es: Dort würde die Leertaste den Stoppknopf drücken.
 - Ein neuer Eintrag beginnt mit seinem Namen: Der Vorschlag ist markiert, Tippen ersetzt ihn.
 - Ein Update holt die `klickwerk.exe` der neuesten Veröffentlichung. Windows überschreibt kein laufendes
   Programm, lässt es aber umbenennen: Die alte Datei heißt kurz `klickwerk.old.exe` und verschwindet

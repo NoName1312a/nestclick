@@ -344,7 +344,11 @@ mod tests {
         assert_eq!(std::fs::read(&exe).unwrap(), b"new");
         assert_eq!(std::fs::read(beside(&exe, "old")).unwrap(), b"old");
         assert!(clean_up(&exe));
-        std::thread::sleep(Duration::from_millis(200));
+        // It is removed in the background, which can take a moment on a busy PC.
+        let start = std::time::Instant::now();
+        while beside(&exe, "old").exists() && start.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
 
         // Without the running file nothing changes and nothing is left over.

@@ -29,6 +29,7 @@
     clicker: [t("Klick", "click"), t("Klicks", "clicks")],
     macro: [t("Durchlauf", "run"), t("Durchläufe", "runs")],
     script: [t("Befehl", "command"), t("Befehle", "commands")],
+    afk: [t("Tastendruck", "key press"), t("Tastendrücke", "key presses")],
     trigger: [t("Treffer", "hit"), t("Treffer", "hits")],
   });
 

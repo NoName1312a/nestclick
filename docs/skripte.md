@@ -63,8 +63,8 @@ Ohne `timeout` wartet `wait` ohne Ende. Läuft ein `timeout` ab, bricht das Skri
 | Befehl | Wirkung |
 |---|---|
 | `run macro "Name"` | Makro einmal abspielen, dann weiter |
-| `start clicker\|macro\|script\|trigger "Name"` | Profil daneben laufen lassen |
-| `stop clicker\|macro\|script\|trigger "Name"` | Dieses Profil beenden |
+| `start clicker\|macro\|script\|afk\|trigger "Name"` | Profil daneben laufen lassen |
+| `stop clicker\|macro\|script\|afk\|trigger "Name"` | Dieses Profil beenden |
 | `log "Text"` | Zeile ins Protokoll |
 
 ## Beispiel

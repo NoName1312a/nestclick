@@ -2,10 +2,11 @@
   import { api } from "../lib/api";
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/lang.svelte";
-  import { buttonName, duration, keyLabel, stepLength } from "../lib/format";
+  import { buttonName, duration, stepLength } from "../lib/format";
   import type { Button, Step } from "../lib/types";
   import Icon from "./Icon.svelte";
   import ImageSelect from "./ImageSelect.svelte";
+  import KeyField from "./KeyField.svelte";
   import NumberField from "./NumberField.svelte";
   import TimeField from "./TimeField.svelte";
 
@@ -18,26 +19,6 @@
   async function pick() {
     const picked = await app.attempt(api.pickPoint);
     if (picked) change(picked[0]);
-  }
-
-  let asking = $state(false);
-  async function askKey() {
-    if (asking) return api.stopAsking();
-    asking = true;
-    const hotkey = await app.attempt(api.askHotkey);
-    asking = false;
-    if (!hotkey) return;
-    // Modifiers are steps of their own; this step is only about the key itself.
-    const key = hotkey.endsWith("+") ? "+" : (hotkey.split("+").at(-1) ?? hotkey);
-    if (key.startsWith("mouse"))
-      app.notify(
-        t(
-          "Das ist eine Maustaste. Nimm dafür einen Klick.",
-          "This is a mouse button. Use a click for it.",
-        ),
-        true,
-      );
-    else change({ key });
   }
 
   function jump() {
@@ -119,9 +100,7 @@
 
   {#if "key" in step}
     <span>{t("Taste", "Key")}</span>
-    <button class={["button key", { asking }]} onclick={askKey}>
-      {asking ? t("Taste drücken", "Press a key") : keyLabel(step.key)}
-    </button>
+    <KeyField label={t("Taste", "Key")} value={step.key} onchange={(key) => change({ key })} />
   {/if}
 
   {#if "hold" in step}
@@ -183,16 +162,6 @@
 
   .fields > span:nth-child(odd) {
     color: var(--ink-soft);
-  }
-
-  .key {
-    min-width: 110px;
-  }
-
-  .asking {
-    border-color: var(--run);
-    background: var(--run);
-    color: var(--on-run);
   }
 
   input {

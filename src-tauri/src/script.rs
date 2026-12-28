@@ -486,11 +486,12 @@ impl Words {
                         "clicker" => Kind::Clicker,
                         "macro" => Kind::Macro,
                         "script" => Kind::Script,
+                        "afk" => Kind::Afk,
                         "trigger" => Kind::Trigger,
                         other => {
                             return Err(tr!(
-                                "„{other}“ kenne ich nicht. Möglich sind clicker, macro, script und trigger.",
-                                "“{other}” is unknown. Possible are clicker, macro, script and trigger."
+                                "„{other}“ kenne ich nicht. Möglich sind clicker, macro, script, afk und trigger.",
+                                "“{other}” is unknown. Possible are clicker, macro, script, afk and trigger."
                             ))
                         }
                     },
@@ -749,6 +750,7 @@ mod tests {
             profiles: vec![
                 (Kind::Macro, "Gruß".into(), "m1".into()),
                 (Kind::Clicker, "Schnell".into(), "c1".into()),
+                (Kind::Afk, "Wach".into(), "a1".into()),
             ],
         }
     }
@@ -862,6 +864,8 @@ mod tests {
             execute("run macro \"Gruß\"\nstart clicker \"Schnell\"\nstop clicker \"schnell\"");
         assert_eq!(did, ["text Hallo"]);
         assert_eq!(*stage.calls.lock().unwrap(), ["start Clicker c1", "stop Clicker c1"]);
+        let (_, _, _, stage) = execute("start afk \"Wach\"\nstop afk \"Wach\"");
+        assert_eq!(*stage.calls.lock().unwrap(), ["start Afk a1", "stop Afk a1"]);
     }
 
     #[test]

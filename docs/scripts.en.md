@@ -63,8 +63,8 @@ Without `timeout`, `wait` waits forever. When a `timeout` runs out, the script s
 | Command | Effect |
 |---|---|
 | `run macro "Name"` | Play a macro once, then carry on |
-| `start clicker\|macro\|script\|trigger "Name"` | Run a profile alongside |
-| `stop clicker\|macro\|script\|trigger "Name"` | End that profile |
+| `start clicker\|macro\|script\|afk\|trigger "Name"` | Run a profile alongside |
+| `stop clicker\|macro\|script\|afk\|trigger "Name"` | End that profile |
 | `log "Text"` | Write a line to the log |
 
 ## Example

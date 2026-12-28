@@ -51,6 +51,13 @@ end
 
 ![Skript-Editor mit Befehlsliste](docs/bilder/skript.png)
 
+**Anti-AFK**
+- Drückt eine Taste deiner Wahl in dem Abstand, den du einstellst, von 0,1 Sekunden bis 1 Stunde
+- Für Spiele und Seiten, die dich nach einer Weile ohne Eingabe als abwesend zählen
+- Die Taste geht an das Fenster, das vorn ist. Solange das Klickwerk selbst ist, wartet es
+
+![Anti-AFK mit Taste und Abstand](docs/bilder/anti-afk.png)
+
 **Alles im Griff**
 - Eigene Hotkeys für jedes Profil, auch auf Maustasten
 - Not-Stopp beendet sofort alles und lässt gehaltene Tasten los
@@ -85,8 +92,9 @@ So sind sie am Anfang belegt, ändern kannst du sie in der App:
 
 ## Gut zu wissen
 
-- **Online-Spiele:** Viele verbieten automatische Klicks und sperren dafür Konten. Klickwerk verbirgt
-  sich nicht vor solchen Prüfungen, und das bleibt so. Schau vorher in die Regeln.
+- **Online-Spiele:** Viele verbieten automatische Klicks und Tasten, auch Anti-AFK, und sperren dafür
+  Konten. Klickwerk verbirgt sich nicht vor solchen Prüfungen, und das bleibt so. Schau vorher in die
+  Regeln.
 - **Programme mit Administratorrechten** nehmen Klicks und Hotkeys nur an, wenn auch Klickwerk als
   Administrator läuft. Das stellst du in den Einstellungen unter „Programmstart“ ein. Windows fragt dann
   bei jedem Start nach. Schalte es nur ein, wenn du es brauchst: Makros und Skripte haben dann dieselben

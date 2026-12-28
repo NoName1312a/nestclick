@@ -1,4 +1,5 @@
 mod admin;
+mod afk;
 mod clicker;
 mod core;
 mod hooks;

@@ -13,8 +13,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 use windows_sys::Win32::Foundation::{HWND, POINT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetAncestor, IsWindowVisible, SetWindowDisplayAffinity, WindowFromPoint, GA_ROOT,
-    WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
+    GetAncestor, GetForegroundWindow, IsWindowVisible, SetWindowDisplayAffinity, WindowFromPoint,
+    GA_ROOT, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
 };
 
 use crate::hooks::{self, Target};
@@ -29,7 +29,7 @@ use crate::run::{Control, Halt, Hit, Lane, Lanes, LogLine, Outcome, Run, World};
 use crate::screen::{grab, intersect, pixel_at, virtual_screen, Needle, Picture};
 use crate::script::{self, Names, Problem};
 use crate::store::{new_id, Store};
-use crate::{clicker, input, playback, trigger};
+use crate::{afk, clicker, input, playback, trigger};
 
 struct Job {
     name: String,
@@ -257,6 +257,7 @@ impl Core {
         data.clickers.iter().for_each(|i| add(Kind::Clicker, &i.id, &i.hotkey));
         data.macros.iter().for_each(|i| add(Kind::Macro, &i.id, &i.hotkey));
         data.scripts.iter().for_each(|i| add(Kind::Script, &i.id, &i.hotkey));
+        data.afks.iter().for_each(|i| add(Kind::Afk, &i.id, &i.hotkey));
         data.triggers.iter().for_each(|i| add(Kind::Trigger, &i.id, &i.hotkey));
         hooks::bind(
             wanted
@@ -309,6 +310,7 @@ impl Core {
             (None, Kind::Clicker) => Entry::Clicker(by_id(&data.clickers, |i| i.id == id)?),
             (None, Kind::Macro) => Entry::Macro(by_id(&data.macros, |i| i.id == id)?),
             (None, Kind::Script) => Entry::Script(by_id(&data.scripts, |i| i.id == id)?),
+            (None, Kind::Afk) => Entry::Afk(by_id(&data.afks, |i| i.id == id)?),
             (None, Kind::Trigger) => Entry::Trigger(by_id(&data.triggers, |i| i.id == id)?),
         };
         Ok(match entry.checked() {
@@ -337,6 +339,9 @@ impl Core {
                     )
                 })?;
                 (item.name, Box::new(move |run: &mut Run| script::run(run, &program)))
+            }
+            Entry::Afk(item) => {
+                (item.name.clone(), Box::new(move |run: &mut Run| afk::run(run, &item)))
             }
             Entry::Trigger(item) => {
                 if let Watch::Image { image } = &item.watch {
@@ -533,6 +538,10 @@ impl Core {
         })
     }
 
+    fn is_in_front(&self) -> bool {
+        self.window.get().is_some_and(|own| unsafe { GetForegroundWindow() } as usize == *own)
+    }
+
     // --- Screen ---
 
     fn set_affinity(&self, affinity: u32) {
@@ -701,6 +710,7 @@ fn names(data: &Data) -> Names {
     data.clickers.iter().for_each(|i| add(Kind::Clicker, &i.name, &i.id));
     data.macros.iter().for_each(|i| add(Kind::Macro, &i.name, &i.id));
     data.scripts.iter().for_each(|i| add(Kind::Script, &i.name, &i.id));
+    data.afks.iter().for_each(|i| add(Kind::Afk, &i.name, &i.id));
     data.triggers.iter().for_each(|i| add(Kind::Trigger, &i.name, &i.id));
     let images = data.images.iter().map(|i| (i.name.clone(), i.id.clone())).collect();
     Names { images, profiles }
@@ -752,6 +762,9 @@ impl World for Eyes {
 
     fn is_own_window(&self, at: Point) -> bool {
         self.0.is_own_window(at)
+    }
+    fn is_own_window_in_front(&self) -> bool {
+        self.0.is_in_front()
     }
 }
 

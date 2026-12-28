@@ -10,6 +10,7 @@ const LISTS = {
   clicker: "clickers",
   macro: "macros",
   script: "scripts",
+  afk: "afks",
   image: "images",
   trigger: "triggers",
 } as const;
@@ -54,6 +55,7 @@ class App {
     clickers: [],
     macros: [],
     scripts: [],
+    afks: [],
     images: [],
     triggers: [],
     settings: {
@@ -194,7 +196,7 @@ class App {
       ["pause", settings.pauseHotkey, t("Pause", "Pause")],
       ["panic", settings.panicHotkey, t("Not-Stopp", "Emergency stop")],
       ["capture", settings.captureHotkey, t("Bild aufnehmen", "Capture image")],
-      ...(["clicker", "macro", "script", "trigger"] as const).flatMap((kind) =>
+      ...(["clicker", "macro", "script", "afk", "trigger"] as const).flatMap((kind) =>
         this.list(kind).map((item): [string, string | null, string] => [
           item.id,
           item.hotkey,

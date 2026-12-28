@@ -43,6 +43,10 @@ pub trait World: Send + Sync {
     fn is_own_window(&self, _at: Point) -> bool {
         false
     }
+    /// Whether keys would go to this app itself.
+    fn is_own_window_in_front(&self) -> bool {
+        false
+    }
 }
 
 /// Counts what happens, one lane per kind of input. The window draws its paper roll from it.
@@ -235,7 +239,7 @@ impl Run {
     }
 
     /// Makes the next wait start now, after something that took as long as it took.
-    fn restart_clock(&mut self) {
+    pub fn restart_clock(&mut self) {
         self.due = Instant::now();
     }
 
@@ -330,6 +334,10 @@ impl Run {
 
     pub fn is_over_own_window(&self) -> bool {
         self.world.is_own_window(self.cursor())
+    }
+
+    pub fn is_own_window_in_front(&self) -> bool {
+        self.world.is_own_window_in_front()
     }
 
     pub fn find(&mut self, image: &str) -> Result<Option<Hit>, Halt> {
@@ -459,9 +467,16 @@ pub mod testing {
         pub pixel: Rgb,
         pub macros: Vec<Macro>,
         pub calls: Mutex<Vec<String>>,
+        /// This app is in front for so many looks.
+        pub own_window_in_front_for: AtomicU32,
     }
 
     impl World for Stage {
+        fn is_own_window_in_front(&self) -> bool {
+            let left = self.own_window_in_front_for.load(Ordering::Relaxed);
+            self.own_window_in_front_for.store(left.saturating_sub(1), Ordering::Relaxed);
+            left > 0
+        }
         fn find(&self, image: &str) -> Result<Option<Hit>, String> {
             let mut looks = self.looks.lock().unwrap();
             let look = looks.entry(image.to_string()).or_default();
