@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use crate::input::Output;
 use crate::keys::Key;
+use crate::lang::tr;
 use crate::model::{Button, Kind, Macro, Point, Rgb};
 
 /// Why a run ended early.
@@ -369,8 +370,9 @@ impl Run {
     pub fn await_image(&mut self, image: &str, timeout: f64) -> Result<Hit, Halt> {
         match self.until(timeout, |run| run.find(image))? {
             Some(hit) => Ok(hit),
-            None => Err(Halt::Failed(format!(
+            None => Err(Halt::Failed(tr!(
                 "Das Bild „{}“ war nach {} s nicht zu sehen.",
+                "The image “{}” did not show up within {} s.",
                 self.world.image_name(image),
                 (timeout / 100.0).round() / 10.0
             ))),

@@ -73,6 +73,7 @@ export type Trigger = {
 };
 
 export type Settings = {
+  language: "system" | "de" | "en";
   theme: "system" | "light" | "dark";
   closeToTray: boolean;
   recordHotkey: string | null;

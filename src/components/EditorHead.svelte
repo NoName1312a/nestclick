@@ -1,12 +1,13 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
+  import { t } from "../lib/lang.svelte";
   import type { Entry, Kind } from "../lib/types";
   import HotkeyField from "./HotkeyField.svelte";
   import Icon from "./Icon.svelte";
 
   let {
     entry,
-    startLabel = "Starten",
+    startLabel,
     onduplicate,
   }: { entry: Entry; startLabel?: string; onduplicate?: () => void } = $props();
 
@@ -24,16 +25,26 @@
     <input class="name" aria-label="Name" maxlength="60" bind:value={item.name} oninput={save} />
     {#if confirming}
       <button class="button danger" onclick={() => app.remove(entry.kind, item.id)}>
-        „{item.name}“ löschen
+        {t(`„${item.name}“ löschen`, `Delete “${item.name}”`)}
       </button>
-      <button class="button" onclick={() => (confirming = false)}>Behalten</button>
+      <button class="button" onclick={() => (confirming = false)}>{t("Behalten", "Keep")}</button>
     {:else}
       {#if onduplicate}
-        <button class="button quiet square" title="Kopie anlegen" aria-label="Kopie anlegen" onclick={onduplicate}>
+        <button class="button quiet square" title=
+          {t(
+            "Kopie anlegen",
+            "Make a copy",
+          )}
+         aria-label={t("Kopie anlegen", "Make a copy")} onclick={onduplicate}>
           <Icon name="copy" />
         </button>
       {/if}
-      <button class="button quiet square" title="Löschen" aria-label="Löschen" onclick={() => (confirming = true)}>
+      <button class="button quiet square" title=
+        {t(
+          "Löschen",
+          "Delete",
+        )}
+       aria-label={t("Löschen", "Delete")} onclick={() => (confirming = true)}>
         <Icon name="trash" />
       </button>
     {/if}
@@ -45,7 +56,7 @@
         onclick={() => app.toggle(kind, item.id)}
       >
         <Icon name={job ? "stop" : "play"} />
-        {job ? "Stoppen" : startLabel}
+        {job ? t("Stoppen", "Stop") : (startLabel ?? t("Starten", "Start"))}
       </button>
       <HotkeyField
         value={item.hotkey}

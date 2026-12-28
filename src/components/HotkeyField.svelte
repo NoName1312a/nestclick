@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api } from "../lib/api";
   import { app } from "../lib/app.svelte";
+  import { t } from "../lib/lang.svelte";
   import Icon from "./Icon.svelte";
   import Keys from "./Keys.svelte";
 
@@ -30,27 +31,27 @@
 </script>
 
 <div class="row">
-  <button class={["button", { asking }]} aria-label="{label}: {value ? 'ändern' : 'festlegen'}" onclick={ask}>
+  <button class={["button", { asking }]} aria-label="{label}: {value ? t('ändern', 'change') : t('festlegen', 'set')}" onclick={ask}>
     {#if asking}
-      Taste oder Maustaste drücken
+      {t("Taste oder Maustaste drücken", "Press a key or mouse button")}
     {:else if value}
       <Keys hotkey={value} />
     {:else}
-      Hotkey festlegen
+      {t("Hotkey festlegen", "Set a hotkey")}
     {/if}
   </button>
   {#if value && !asking}
     <button
       class="button quiet square"
-      title="Hotkey entfernen"
-      aria-label="{label} entfernen"
+      title={t("Hotkey entfernen", "Remove hotkey")}
+      aria-label="{label}: {t('entfernen', 'remove')}"
       onclick={() => onchange(null)}
     >
       <Icon name="close" />
     </button>
   {/if}
   {#if clash && !asking}
-    <span class="problem">Schon belegt durch {clash}</span>
+    <span class="problem">{t("Schon belegt durch", "Already used by")} {clash}</span>
   {/if}
 </div>
 

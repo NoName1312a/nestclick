@@ -19,7 +19,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 use crate::hooks::{self, Target};
 use crate::keys::Hotkey;
-use crate::model::{Data, Entry, Image, Kind, Macro, Point, Reaction, Rect, Rgb, Settings, Step, Watch};
+use crate::lang::{self, t, tr};
+use crate::model::{
+    Data, Entry, Image, Kind, Macro, Point, Reaction, Rect, Rgb, Settings, Step, Watch,
+};
 use crate::overlay::{self, Mode};
 use crate::recorder::{Raw, Recorder};
 use crate::run::{Control, Halt, Hit, Lane, Lanes, LogLine, Outcome, Run, World};
@@ -108,6 +111,7 @@ type Work = Box<dyn FnOnce(&mut Run) -> Outcome + Send>;
 impl Core {
     pub fn open(folder: &Path) -> Result<(Arc<Core>, Option<String>), String> {
         let (store, notice) = Store::open(folder)?;
+        lang::choose(store.data.settings.language);
         let core = Core {
             store: Mutex::new(store),
             jobs: Mutex::default(),
@@ -214,6 +218,7 @@ impl Core {
     pub fn save_settings(&self, settings: Settings) -> Result<(), String> {
         {
             let mut store = self.store.lock().unwrap();
+            lang::choose(settings.language);
             store.data.settings = settings;
             store.save()?;
         }
@@ -295,7 +300,9 @@ impl Core {
     fn prepare(&self, kind: Kind, id: &str, draft: Option<Entry>) -> Result<(String, Work), String> {
         let data = self.data();
         fn by_id<T: Clone>(list: &[T], same: impl Fn(&T) -> bool) -> Result<T, String> {
-            list.iter().find(|i| same(i)).cloned().ok_or("Dieses Profil gibt es nicht mehr.".into())
+            list.iter().find(|i| same(i)).cloned().ok_or_else(|| {
+                tr!("Dieses Profil gibt es nicht mehr.", "This profile no longer exists.")
+            })
         }
         let entry = match (draft, kind) {
             (Some(draft), _) => draft,
@@ -310,35 +317,58 @@ impl Core {
             }
             Entry::Macro(item) => {
                 if item.steps.is_empty() {
-                    return Err(format!("„{}“ hat noch keine Schritte.", item.name));
+                    return Err(tr!(
+                        "„{}“ hat noch keine Schritte.",
+                        "“{}” has no steps yet.",
+                        item.name
+                    ));
                 }
                 (item.name.clone(), Box::new(move |run: &mut Run| playback::run(run, &item)))
             }
             Entry::Script(item) => {
                 let program = script::parse(&item.text, &names(&data)).map_err(|problems| {
                     let first = &problems[0];
-                    format!("„{}“, Zeile {}: {}", item.name, first.line, first.message)
+                    tr!(
+                        "„{}“, Zeile {}: {}",
+                        "“{}”, line {}: {}",
+                        item.name,
+                        first.line,
+                        first.message
+                    )
                 })?;
                 (item.name, Box::new(move |run: &mut Run| script::run(run, &program)))
             }
             Entry::Trigger(item) => {
                 if let Watch::Image { image } = &item.watch {
                     if !data.images.iter().any(|i| i.id == *image) {
-                        return Err(format!("Wähle für „{}“ zuerst ein Bild aus.", item.name));
+                        return Err(tr!(
+                            "Wähle für „{}“ zuerst ein Bild aus.",
+                            "Choose an image for “{}” first.",
+                            item.name
+                        ));
                     }
                 }
                 if let Reaction::Run { kind, id } = &item.reaction {
                     if *kind == Kind::Trigger {
-                        return Err("Ein Auslöser kann keinen anderen Auslöser starten.".into());
+                        return Err(tr!(
+                            "Ein Auslöser kann keinen anderen Auslöser starten.",
+                            "A trigger cannot start another trigger."
+                        ));
                     }
                     // Finds out now what would otherwise only fail once the picture appears.
                     let _ready = self.prepare(*kind, id, None).map_err(|message| {
-                        format!("„{}“ kann sein Profil nicht starten: {message}", item.name)
+                        tr!(
+                            "„{}“ kann sein Profil nicht starten: {message}",
+                            "“{}” cannot start its profile: {message}",
+                            item.name
+                        )
                     })?;
                 }
                 (item.name.clone(), Box::new(move |run: &mut Run| trigger::run(run, &item)))
             }
-            Entry::Image(_) => return Err("Ein Bild kann man nicht starten.".into()),
+            Entry::Image(_) => {
+                return Err(tr!("Ein Bild kann man nicht starten.", "An image cannot be started."))
+            }
         })
     }
 
@@ -363,10 +393,15 @@ impl Core {
             let outcome = catch_unwind(AssertUnwindSafe(|| {
                 work(&mut Run::new(control.clone(), world, core.lanes.clone(), out))
             }))
-            .unwrap_or_else(|_| Err(Halt::Failed("Interner Fehler, der Lauf ist beendet.".into())));
+            .unwrap_or_else(|_| {
+                Err(Halt::Failed(tr!(
+                    "Interner Fehler, der Lauf ist beendet.",
+                    "Internal error, the run has ended."
+                )))
+            });
             if let Err(Halt::Failed(message)) = &outcome {
                 control.log(0, message.clone());
-                core.notice(format!("„{name}“: {message}"), true);
+                core.notice(tr!("„{name}“: {message}", "“{name}”: {message}"), true);
             }
             core.late_logs.lock().unwrap().push((key.1.clone(), control.take_log()));
             core.jobs.lock().unwrap().remove(&key);
@@ -436,11 +471,17 @@ impl Core {
         };
         drop(recording);
         hooks::stop_recording();
-        let steps = ended.worker.join().map_err(|_| "Die Aufnahme ist abgestürzt.")?;
+        let steps = ended
+            .worker
+            .join()
+            .map_err(|_| tr!("Die Aufnahme ist abgestürzt.", "The recording crashed."))?;
         if steps.is_empty() {
-            return Err("Die Aufnahme ist leer. Klicks im Fenster von Klickwerk zählen nicht mit.".into());
+            return Err(tr!(
+                "Die Aufnahme ist leer. Klicks im Fenster von Klickwerk zählen nicht mit.",
+                "The recording is empty. Clicks in the Klickwerk window do not count."
+            ));
         }
-        let name = free_name("Aufnahme", self.data().macros.iter().map(|m| &m.name));
+        let name = numbered(t("Aufnahme", "Recording"), self.data().macros.iter().map(|m| &m.name));
         self.add(Entry::Macro(Macro { id: new_id(), name, steps, ..Default::default() }))
     }
 
@@ -520,7 +561,9 @@ impl Core {
     fn image(&self, id: &str) -> Result<Image, String> {
         let store = self.store.lock().unwrap();
         let image = store.data.images.iter().find(|i| i.id == id);
-        image.cloned().ok_or("Das gesuchte Bild gibt es nicht mehr.".into())
+        image.cloned().ok_or_else(|| {
+            tr!("Das gesuchte Bild gibt es nicht mehr.", "The image to look for no longer exists.")
+        })
     }
 
     fn needle(&self, image: &Image) -> Result<Arc<Needle>, String> {
@@ -541,8 +584,13 @@ impl Core {
         let needle = self.needle(image)?;
         let desktop = virtual_screen();
         let area = match image.region {
-            Some(region) => intersect(region, desktop)
-                .ok_or_else(|| format!("Der Suchbereich von „{}“ liegt auf keinem Monitor.", image.name))?,
+            Some(region) => intersect(region, desktop).ok_or_else(|| {
+                tr!(
+                    "Der Suchbereich von „{}“ liegt auf keinem Monitor.",
+                    "The search area of “{}” is on no monitor.",
+                    image.name
+                )
+            })?,
             None => desktop,
         };
         self.hide_from_search();
@@ -612,14 +660,23 @@ impl Core {
         let default = Image::default();
         let plain = Needle::new(picture, default.tolerance)?.is_plain();
         picture.save(&path)?;
-        let base = name.filter(|n| !n.trim().is_empty()).unwrap_or("Bild");
-        let name = free_name(base, self.data().images.iter().map(|i| &i.name));
+        let data = self.data();
+        let taken = data.images.iter().map(|i| &i.name);
+        let name = match name.filter(|n| !n.trim().is_empty()) {
+            Some(name) if !taken.clone().any(|t| t == name) => name.to_string(),
+            Some(name) => numbered(name, taken),
+            None => numbered(t("Bild", "Image"), taken),
+        };
         let (width, height) = (picture.width as u32, picture.height as u32);
         self.add(Entry::Image(Image { id, name, width, height, ..default }))?;
         if plain {
             self.notice(
-                "Das Bild ist einfarbig und passt auf jede Fläche dieser Farbe. Nimm einen \
-                 Ausschnitt mit Rand oder Schrift.",
+                tr!(
+                    "Das Bild ist einfarbig und passt auf jede Fläche dieser Farbe. Nimm einen \
+                     Ausschnitt mit Rand oder Schrift.",
+                    "The image has only one color and matches every area of that color. Capture a \
+                     part with an edge or some text."
+                ),
                 true,
             );
         }
@@ -628,7 +685,7 @@ impl Core {
 
     pub fn image_file(&self, id: &str) -> Result<Vec<u8>, String> {
         let path = self.store.lock().unwrap().image_path(id)?;
-        std::fs::read(path).map_err(|_| "Die Bilddatei fehlt.".into())
+        std::fs::read(path).map_err(|_| tr!("Die Bilddatei fehlt.", "The image file is missing."))
     }
 
     pub fn check_script(&self, text: &str) -> Vec<Problem> {
@@ -649,13 +706,9 @@ fn names(data: &Data) -> Names {
     Names { images, profiles }
 }
 
-/// "Bild 1", "Bild 2" and so on. A name of its own is kept if it is still free.
-fn free_name<'a>(base: &str, taken: impl Iterator<Item = &'a String>) -> String {
+/// "Bild 1", "Bild 2" and so on: the first one that is still free.
+fn numbered<'a>(base: &str, taken: impl Iterator<Item = &'a String>) -> String {
     let taken: Vec<&String> = taken.collect();
-    let numbered = matches!(base, "Bild" | "Aufnahme");
-    if !numbered && !taken.iter().any(|t| *t == base) {
-        return base.to_string();
-    }
     (1..)
         .map(|n| format!("{base} {n}"))
         .find(|name| !taken.contains(&name))
@@ -686,7 +739,7 @@ impl World for Eyes {
     fn find_macro(&self, id: &str) -> Result<Macro, String> {
         let data = self.0.data();
         let item = data.macros.into_iter().find(|m| m.id == id);
-        item.ok_or("Das Makro gibt es nicht mehr.".into())
+        item.ok_or_else(|| tr!("Das Makro gibt es nicht mehr.", "The macro no longer exists."))
     }
 
     fn start(&self, kind: Kind, id: &str) -> Result<(), String> {
@@ -709,8 +762,7 @@ mod tests {
     #[test]
     fn new_names_do_not_repeat() {
         let taken = ["Bild 1".to_string(), "Knopf".to_string()];
-        assert_eq!(free_name("Bild", taken.iter()), "Bild 2");
-        assert_eq!(free_name("Knopf", taken.iter()), "Knopf 1");
-        assert_eq!(free_name("Neu", taken.iter()), "Neu");
+        assert_eq!(numbered("Bild", taken.iter()), "Bild 2");
+        assert_eq!(numbered("Knopf", taken.iter()), "Knopf 1");
     }
 }

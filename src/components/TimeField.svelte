@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+  import { t } from "../lib/lang.svelte";
   import NumberField from "./NumberField.svelte";
 
   let {
@@ -53,7 +54,7 @@
     width={84}
     onchange={(amount) => onchange(amount * unit)}
   />
-  <select class="input" aria-label="{label}, Einheit" value={unit} onchange={changeUnit}>
+  <select class="input" aria-label="{label}, {t('Einheit', 'unit')}" value={unit} onchange={changeUnit}>
     {#each UNITS as option (option.ms)}
       <option value={option.ms}>{option.label}</option>
     {/each}

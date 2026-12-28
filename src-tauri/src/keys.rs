@@ -4,6 +4,7 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     MapVirtualKeyW, VkKeyScanW, MAPVK_VK_TO_CHAR,
 };
 
+use crate::lang::tr;
 use crate::model::Button;
 
 /// A Windows virtual-key code.
@@ -70,6 +71,9 @@ const NAMES: &[(&str, u16)] = &[
     ("numminus", 0x6D),
     ("numkomma", 0x6E),
     ("numgeteilt", 0x6F),
+    ("nummultiply", 0x6A),
+    ("numdecimal", 0x6E),
+    ("numdivide", 0x6F),
 ];
 
 impl Key {
@@ -90,7 +94,10 @@ impl Key {
         }
         let mut chars = name.chars();
         let (Some(c), None) = (chars.next(), chars.next()) else {
-            return Err(format!("Die Taste „{name}“ kenne ich nicht."));
+            return Err(tr!(
+                "Die Taste „{name}“ kenne ich nicht.",
+                "There is no key called “{name}”."
+            ));
         };
         if c.is_ascii_alphanumeric() {
             return Ok(Key(c.to_ascii_uppercase() as u16));
@@ -100,10 +107,14 @@ impl Key {
         let scan = VkKeyScan(c);
         match scan {
             Some((code, 0)) => Ok(Key(code)),
-            Some(_) => Err(format!(
-                "„{c}“ gibt es auf deiner Tastatur nur mit Umschalt oder AltGr. Nimm dafür type \"{c}\"."
+            Some(_) => Err(tr!(
+                "„{c}“ gibt es auf deiner Tastatur nur mit Umschalt oder AltGr. Nimm dafür type \"{c}\".",
+                "On your keyboard, “{c}” needs Shift or AltGr. Use type \"{c}\" instead."
             )),
-            None => Err(format!("„{c}“ gibt es auf deiner Tastatur nicht. Nimm dafür type \"{c}\".")),
+            None => Err(tr!(
+                "„{c}“ gibt es auf deiner Tastatur nicht. Nimm dafür type \"{c}\".",
+                "Your keyboard has no “{c}”. Use type \"{c}\" instead."
+            )),
         }
     }
 
@@ -120,7 +131,9 @@ impl Key {
                 let c = unsafe { MapVirtualKeyW(code as u32, MAPVK_VK_TO_CHAR) } & 0x7FFF_FFFF;
                 match char::from_u32(c).filter(|c| !c.is_control() && !c.is_whitespace()) {
                     // Only names that lead back to the same key.
-                    Some(c) if Key::parse(&c.to_string()) == Ok(self) => c.to_lowercase().to_string(),
+                    Some(c) if Key::parse(&c.to_string()) == Ok(self) => {
+                        c.to_lowercase().to_string()
+                    }
                     _ => format!("vk{code}"),
                 }
             }
@@ -199,7 +212,12 @@ impl Hotkey {
                 SHIFT => mods.shift = true,
                 ALT => mods.alt = true,
                 WIN => mods.win = true,
-                _ => return Err(format!("„{text}“ hat mehr als eine normale Taste.")),
+                _ => {
+                    return Err(tr!(
+                        "„{text}“ hat mehr als eine normale Taste.",
+                        "“{text}” has more than one regular key."
+                    ))
+                }
             }
         }
         let main = match last.trim().to_lowercase().as_str() {
@@ -209,7 +227,10 @@ impl Hotkey {
             name => Main::Key(Key::parse(name)?),
         };
         if matches!(main, Main::Key(key) if key.is_modifier()) {
-            return Err("Ein Hotkey braucht eine Taste neben Strg, Umschalt, Alt oder Win.".into());
+            return Err(tr!(
+                "Ein Hotkey braucht eine Taste neben Strg, Umschalt, Alt oder Win.",
+                "A hotkey needs a key besides Ctrl, Shift, Alt or Win."
+            ));
         }
         Ok(Hotkey { mods, main })
     }
@@ -267,6 +288,7 @@ mod tests {
     fn german_names_work() {
         assert_eq!(Key::parse("Strg"), Ok(CTRL));
         assert_eq!(Key::parse("entf"), Key::parse("delete"));
+        assert_eq!(Key::parse("numdivide"), Key::parse("numgeteilt"));
         assert_eq!(Key::parse("F12"), Ok(Key(0x7B)));
         assert!(Key::parse("quatsch").is_err());
         assert!(Key::parse("f25").is_err());

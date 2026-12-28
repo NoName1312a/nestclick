@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 
 use crate::keys::{parse_combo, Key};
+use crate::lang::{t, tr};
 use crate::model::{Button, Kind, Rgb};
 use crate::playback;
 use crate::run::{Halt, Hit, Outcome, Run, CLICK_HOLD_MS};
@@ -24,7 +25,12 @@ impl Names {
             .iter()
             .find(|(n, _)| n.eq_ignore_ascii_case(name))
             .map(|(_, id)| id.clone())
-            .ok_or_else(|| format!("Es gibt kein Bild mit dem Namen „{name}“."))
+            .ok_or_else(|| {
+                tr!(
+                    "Es gibt kein Bild mit dem Namen „{name}“.",
+                    "There is no image called “{name}”."
+                )
+            })
     }
 
     fn profile(&self, kind: Kind, name: &str) -> Result<String, String> {
@@ -32,7 +38,12 @@ impl Names {
             .iter()
             .find(|(k, n, _)| *k == kind && n.eq_ignore_ascii_case(name))
             .map(|(_, _, id)| id.clone())
-            .ok_or_else(|| format!("Es gibt kein Profil „{name}“ dieser Art."))
+            .ok_or_else(|| {
+                tr!(
+                    "Es gibt kein Profil „{name}“ dieser Art.",
+                    "There is no profile “{name}” of this kind."
+                )
+            })
     }
 }
 
@@ -104,11 +115,14 @@ pub fn parse(text: &str, names: &Names) -> Result<Program, Vec<Problem>> {
         let line = index + 1;
         let mut handle = || -> Result<(), String> {
             let mut words = Words::split(source)?;
-            let Some(command) = words.next() else { return Ok(()) };
+            let Some(command) = words.next() else {
+                return Ok(());
+            };
             let command = command.plain()?;
             match command.as_str() {
                 "loop" => {
-                    let count = words.next().map(|word| word.number::<u32>("eine Anzahl"));
+                    let count =
+                        words.next().map(|word| word.number::<u32>(t("eine Anzahl", "a number")));
                     // The block opens even with a mistake in this line. Otherwise its "end"
                     // would be reported as well.
                     let known = count.clone().and_then(Result::ok);
@@ -133,7 +147,12 @@ pub fn parse(text: &str, names: &Names) -> Result<Program, Vec<Problem>> {
                         let next = ops.len();
                         set_target(&mut ops[*jump].1, next);
                     }
-                    _ => return Err("„else“ gehört zu keinem „if“.".into()),
+                    _ => {
+                        return Err(tr!(
+                            "„else“ gehört zu keinem „if“.",
+                            "This “else” belongs to no “if”."
+                        ))
+                    }
                 },
                 "end" => match blocks.pop() {
                     Some(Block::If { jump, end, .. }) => {
@@ -147,24 +166,34 @@ pub fn parse(text: &str, names: &Names) -> Result<Program, Vec<Problem>> {
                             set_target(&mut ops[place].1, next);
                         }
                     }
-                    None => return Err("„end“ schließt nichts.".into()),
+                    None => {
+                        return Err(tr!("„end“ schließt nichts.", "This “end” closes nothing."))
+                    }
                 },
                 "break" => {
                     let inner = blocks.iter_mut().rev().find_map(|block| match block {
                         Block::Loop { breaks, .. } => Some(breaks),
                         Block::If { .. } => None,
                     });
-                    inner.ok_or("„break“ steht in keiner Schleife.")?.push(ops.len());
+                    inner
+                        .ok_or_else(|| {
+                            tr!("„break“ steht in keiner Schleife.", "This “break” is in no loop.")
+                        })?
+                        .push(ops.len());
                     ops.push((line, Op::Jump { to: 0 }));
                 }
                 "label" => {
-                    let name = words.expect("einen Namen")?.plain()?;
+                    let name = words.expect(t("einen Namen", "a name"))?.plain()?;
                     if labels.insert(name.clone(), ops.len()).is_some() {
-                        return Err(format!("Die Marke „{name}“ gibt es schon."));
+                        return Err(tr!(
+                            "Die Marke „{name}“ gibt es schon.",
+                            "The label “{name}” already exists."
+                        ));
                     }
                 }
                 "goto" => {
-                    let name = words.expect("den Namen einer Marke")?.plain()?;
+                    let name =
+                        words.expect(t("den Namen einer Marke", "the name of a label"))?.plain()?;
                     gotos.push((line, ops.len(), name));
                     ops.push((line, Op::Jump { to: 0 }));
                 }
@@ -182,13 +211,17 @@ pub fn parse(text: &str, names: &Names) -> Result<Program, Vec<Problem>> {
             Block::If { line, .. } => (line, "if"),
             Block::Loop { line, .. } => (line, "loop"),
         };
-        problems.push(Problem { line, message: format!("Zu diesem „{name}“ fehlt das „end“.") });
+        let message = tr!("Zu diesem „{name}“ fehlt das „end“.", "This “{name}” has no “end”.");
+        problems.push(Problem { line, message });
     }
     for (line, place, name) in gotos {
         match labels.get(&name) {
             Some(target) => set_target(&mut ops[place].1, *target),
-            None => problems
-                .push(Problem { line, message: format!("Die Marke „{name}“ gibt es nicht.") }),
+            None => {
+                let message =
+                    tr!("Die Marke „{name}“ gibt es nicht.", "There is no label “{name}”.");
+                problems.push(Problem { line, message });
+            }
         }
     }
     if problems.is_empty() {
@@ -215,7 +248,7 @@ struct Word {
 impl Word {
     fn plain(&self) -> Result<String, String> {
         if self.quoted {
-            Err(format!("Vor \"{}\" fehlt etwas.", self.text))
+            Err(tr!("Vor \"{}\" fehlt etwas.", "Something is missing before \"{}\".", self.text))
         } else {
             Ok(self.text.to_lowercase())
         }
@@ -223,7 +256,9 @@ impl Word {
 
     fn number<T: std::str::FromStr>(&self, what: &str) -> Result<T, String> {
         let number = self.text.replace(',', ".");
-        number.parse().map_err(|_| format!("Hier fehlt {what}, da steht „{}“.", self.text))
+        number.parse().map_err(|_| {
+            tr!("Hier fehlt {what}, da steht „{}“.", "Expected {what} here, not “{}”.", self.text)
+        })
     }
 }
 
@@ -242,9 +277,12 @@ impl Words {
             }
             if matches!(first, '"' | '„' | '“') {
                 let inner = &rest[first.len_utf8()..];
-                let end = inner
-                    .find(['"', '“', '”'])
-                    .ok_or("Hier fehlt das schließende Anführungszeichen.")?;
+                let end = inner.find(['"', '“', '”']).ok_or_else(|| {
+                    tr!(
+                        "Hier fehlt das schließende Anführungszeichen.",
+                        "The closing quotation mark is missing."
+                    )
+                })?;
                 words.push(Word { text: inner[..end].to_string(), quoted: true });
                 let closing = inner[end..].chars().next().map_or(1, char::len_utf8);
                 rest = inner[end + closing..].trim_start();
@@ -262,7 +300,7 @@ impl Words {
     }
 
     fn expect(&mut self, what: &str) -> Result<Word, String> {
-        self.next().ok_or_else(|| format!("Hier fehlt {what}."))
+        self.next().ok_or_else(|| tr!("Hier fehlt {what}.", "Expected {what} here."))
     }
 
     fn take(&mut self, word: &str) -> bool {
@@ -271,27 +309,33 @@ impl Words {
 
     fn done(&mut self) -> Result<(), String> {
         match self.next() {
-            Some(word) => Err(format!("„{}“ ist hier zu viel.", word.text)),
+            Some(word) => {
+                Err(tr!("„{}“ ist hier zu viel.", "“{}” does not belong here.", word.text))
+            }
             None => Ok(()),
         }
     }
 
     fn quoted(&mut self, what: &str) -> Result<String, String> {
-        let word = self.expect(&format!("{what} in Anführungszeichen"))?;
+        let word = self.expect(&tr!("{what} in Anführungszeichen", "{what} in quotation marks"))?;
         if word.quoted {
             Ok(word.text)
         } else {
-            Err(format!("Schreibe {what} in Anführungszeichen: \"{}\"", word.text))
+            Err(tr!(
+                "Schreibe {what} in Anführungszeichen: \"{}\"",
+                "Put {what} in quotation marks: \"{}\"",
+                word.text
+            ))
         }
     }
 
     fn image(&mut self, names: &Names) -> Result<String, String> {
-        names.image(&self.quoted("den Namen eines Bildes")?)
+        names.image(&self.quoted(t("den Namen eines Bildes", "the name of an image"))?)
     }
 
     fn point(&mut self) -> Result<(i32, i32), String> {
-        let x = self.expect("x")?.number("eine ganze Zahl für x")?;
-        let y = self.expect("y")?.number("eine ganze Zahl für y")?;
+        let x = self.expect("x")?.number(t("eine ganze Zahl für x", "a whole number for x"))?;
+        let y = self.expect("y")?.number(t("eine ganze Zahl für y", "a whole number for y"))?;
         Ok((x, y))
     }
 
@@ -317,7 +361,7 @@ impl Words {
 
     fn timeout(&mut self, default: f64) -> Result<f64, String> {
         if self.take("timeout") {
-            Ok(time(&self.expect("eine Zeit")?.text)?.0)
+            Ok(time(&self.expect(t("eine Zeit", "a time"))?.text)?.0)
         } else {
             Ok(default)
         }
@@ -328,12 +372,18 @@ impl Words {
             return Ok(Test::Image(self.image(names)?));
         }
         if !self.take("pixel") {
-            return Err("Hier fehlt image \"Name\" oder pixel x y #farbe.".into());
+            return Err(tr!(
+                "Hier fehlt image \"Name\" oder pixel x y #farbe.",
+                "Expected image \"Name\" or pixel x y #color here."
+            ));
         }
         let (x, y) = self.point()?;
-        let color = Rgb::try_from(self.expect("eine Farbe wie #ff8800")?.text)?;
+        let color = Rgb::try_from(
+            self.expect(t("eine Farbe wie #ff8800", "a color such as #ff8800"))?.text,
+        )?;
         let tolerance = if self.take("tolerance") {
-            self.expect("eine Toleranz")?.number("eine Toleranz von 0 bis 255")?
+            self.expect(t("eine Toleranz", "a tolerance"))?
+                .number(t("eine Toleranz von 0 bis 255", "a tolerance from 0 to 255"))?
         } else {
             DEFAULT_PIXEL_TOLERANCE
         };
@@ -354,7 +404,12 @@ impl Words {
                 }
             }
             "press" | "release" => Op::Button {
-                button: self.button().ok_or("Hier fehlt left, right oder middle.")?,
+                button: self.button().ok_or_else(|| {
+                    tr!(
+                        "Hier fehlt left, right oder middle.",
+                        "Expected left, right or middle here."
+                    )
+                })?,
                 down: command == "press",
             },
             "move" => {
@@ -370,9 +425,11 @@ impl Words {
                 Op::MoveBy { dx, dy }
             }
             "scroll" => {
-                let direction = self.expect("up, down, left oder right")?.plain()?;
+                let direction = self
+                    .expect(t("up, down, left oder right", "up, down, left or right"))?
+                    .plain()?;
                 let notches: f64 = match self.next() {
-                    Some(word) => word.number("eine Anzahl")?,
+                    Some(word) => word.number(t("eine Anzahl", "a number"))?,
                     None => 1.0,
                 };
                 match direction.as_str() {
@@ -380,11 +437,16 @@ impl Words {
                     "down" => Op::Scroll { dx: 0.0, dy: -notches },
                     "right" => Op::Scroll { dx: notches, dy: 0.0 },
                     "left" => Op::Scroll { dx: -notches, dy: 0.0 },
-                    other => return Err(format!("„{other}“ ist keine Richtung: up, down, left, right.")),
+                    other => {
+                        return Err(tr!(
+                            "„{other}“ ist keine Richtung: up, down, left, right.",
+                            "“{other}” is not a direction: up, down, left, right."
+                        ))
+                    }
                 }
             }
             "key" => {
-                let keys = parse_combo(&self.expect("eine Taste")?.text)?;
+                let keys = parse_combo(&self.expect(t("eine Taste", "a key"))?.text)?;
                 let hold = match self.next() {
                     Some(word) => time(&word.text)?.0,
                     None => CLICK_HOLD_MS,
@@ -392,10 +454,10 @@ impl Words {
                 Op::Tap { keys, hold }
             }
             "keydown" | "keyup" => Op::Key {
-                key: Key::parse(&self.expect("eine Taste")?.text)?,
+                key: Key::parse(&self.expect(t("eine Taste", "a key"))?.text)?,
                 down: command == "keydown",
             },
-            "type" => Op::Type(self.quoted("den Text")?),
+            "type" => Op::Type(self.quoted(t("den Text", "the text"))?),
             "wait" => {
                 let gone = self.take("no");
                 let next = self.0.peek().map(|w| w.text.to_lowercase()).unwrap_or_default();
@@ -403,43 +465,71 @@ impl Words {
                     let test = self.test(names)?;
                     Op::Await { test, gone, timeout: self.timeout(0.0)? }
                 } else {
-                    let (min, max) = time(&self.expect("eine Zeit wie 250ms oder 2s")?.text)?;
+                    let (min, max) = time(
+                        &self
+                            .expect(t("eine Zeit wie 250ms oder 2s", "a time such as 250ms or 2s"))?
+                            .text,
+                    )?;
                     Op::Wait { min, max }
                 }
             }
             "run" | "start" | "stop" => {
                 let kind = match self.next() {
                     None if command == "stop" => return Ok(Op::Stop),
-                    None => return Err("Hier fehlt zum Beispiel macro \"Name\".".into()),
+                    None => {
+                        return Err(tr!(
+                            "Hier fehlt zum Beispiel macro \"Name\".",
+                            "Expected something like macro \"Name\" here."
+                        ))
+                    }
                     Some(word) => match word.plain()?.as_str() {
                         "clicker" => Kind::Clicker,
                         "macro" => Kind::Macro,
                         "script" => Kind::Script,
                         "trigger" => Kind::Trigger,
                         other => {
-                            return Err(format!(
-                                "„{other}“ kenne ich nicht. Möglich sind clicker, macro, script und trigger."
+                            return Err(tr!(
+                                "„{other}“ kenne ich nicht. Möglich sind clicker, macro, script und trigger.",
+                                "“{other}” is unknown. Possible are clicker, macro, script and trigger."
                             ))
                         }
                     },
                 };
-                let id = names.profile(kind, &self.quoted("den Namen des Profils")?)?;
+                let id = names.profile(
+                    kind,
+                    &self.quoted(t("den Namen des Profils", "the name of the profile"))?,
+                )?;
                 match command {
                     "run" if kind == Kind::Macro => Op::RunMacro(id),
-                    "run" => return Err("„run“ geht nur mit macro. Nimm hier start.".into()),
+                    "run" => {
+                        return Err(tr!(
+                            "„run“ geht nur mit macro. Nimm hier start.",
+                            "“run” only works with macro. Use start here."
+                        ))
+                    }
                     "start" => Op::Start { kind, id },
                     _ => Op::StopOther { kind, id },
                 }
             }
-            "log" => Op::Log(self.quoted("den Text")?),
-            other => return Err(format!("Den Befehl „{other}“ gibt es nicht.")),
+            "log" => Op::Log(self.quoted(t("den Text", "the text"))?),
+            other => {
+                return Err(tr!(
+                    "Den Befehl „{other}“ gibt es nicht.",
+                    "There is no command “{other}”."
+                ))
+            }
         })
     }
 }
 
 /// "250", "250ms", "1.5s", "2m" or a range such as "100-300ms". Without a unit: milliseconds.
 fn time(text: &str) -> Result<(f64, f64), String> {
-    let wrong = || format!("„{text}“ ist keine Zeit. Richtig sind 250ms, 1.5s, 2m oder 100-300ms.");
+    let wrong = || {
+        tr!(
+            "„{text}“ ist keine Zeit. Richtig sind 250ms, 1.5s, 2m oder 100-300ms.",
+            "“{text}” is not a time. Correct are 250ms, 1.5s, 2m or 100-300ms."
+        )
+    };
     let split = |part: &str| -> Option<(f64, Option<f64>)> {
         let part = part.trim().to_lowercase().replace(',', ".");
         let unit = part.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.');
@@ -463,7 +553,10 @@ fn time(text: &str) -> Result<(f64, f64), String> {
     let max_unit = max_unit.unwrap_or(1.0);
     let (min, max) = (first.0 * first.1.unwrap_or(max_unit), max * max_unit);
     if min > max {
-        return Err(format!("In „{text}“ ist der erste Wert größer als der zweite."));
+        return Err(tr!(
+            "In „{text}“ ist der erste Wert größer als der zweite.",
+            "In “{text}” the first value is larger than the second."
+        ));
     }
     Ok((min, max))
 }
@@ -471,8 +564,12 @@ fn time(text: &str) -> Result<(f64, f64), String> {
 impl Test {
     fn describe(&self, run: &Run) -> String {
         match self {
-            Test::Image(id) => format!("Bild „{}“", run.world.image_name(id)),
-            Test::Pixel { x, y, color, .. } => format!("Farbe {} bei {x}, {y}", String::from(*color)),
+            Test::Image(id) => {
+                tr!("Bild „{}“", "Image “{}”", run.world.image_name(id))
+            }
+            Test::Pixel { x, y, color, .. } => {
+                tr!("Farbe {} bei {x}, {y}", "Color {} at {x}, {y}", String::from(*color))
+            }
         }
     }
 
@@ -482,14 +579,20 @@ impl Test {
             Test::Image(id) => {
                 let hit = run.find(id)?;
                 let seen = match hit {
-                    Some(h) => format!("{} % bei {}, {}", (h.score * 100.0).round(), h.click.x, h.click.y),
-                    None => "nicht zu sehen".into(),
+                    Some(h) => tr!(
+                        "{} % bei {}, {}",
+                        "{}% at {}, {}",
+                        (h.score * 100.0).round(),
+                        h.click.x,
+                        h.click.y
+                    ),
+                    None => tr!("nicht zu sehen", "not visible"),
                 };
                 Ok((hit.is_some(), hit, seen))
             }
             Test::Pixel { x, y, color, tolerance } => {
                 let actual = run.world.pixel(*x, *y)?;
-                let seen = format!("dort ist {}", String::from(actual));
+                let seen = tr!("dort ist {}", "{} is there", String::from(actual));
                 Ok((actual.near(*color, *tolerance), None, seen))
             }
         }
@@ -504,7 +607,9 @@ pub fn run(run: &mut Run, program: &Program) -> Outcome {
         run.check()?;
         run.control.add();
         let next = step(run, *line, op, at, &mut counters).map_err(|halt| match halt {
-            Halt::Failed(message) => Halt::Failed(format!("Zeile {line}: {message}")),
+            Halt::Failed(message) => {
+                Halt::Failed(tr!("Zeile {line}: {message}", "Line {line}: {message}"))
+            }
             Halt::Stopped => Halt::Stopped,
         })?;
         if next <= at {
@@ -547,7 +652,12 @@ fn step(
             let name = run.world.image_name(image);
             run.control.log(
                 line,
-                format!("Bild „{name}“ angeklickt bei {}, {}", hit.click.x, hit.click.y),
+                tr!(
+                    "Bild „{name}“ angeklickt bei {}, {}",
+                    "Clicked image “{name}” at {}, {}",
+                    hit.click.x,
+                    hit.click.y
+                ),
             );
             run.click_at(hit.click, *button)?;
             if *double {
@@ -582,11 +692,18 @@ fn step(
             match seen {
                 Some(seen) => run.control.log(line, format!("{what}: {seen}")),
                 None => {
-                    let still = if *gone { "immer noch da" } else { "nicht erschienen" };
-                    return Err(Halt::Failed(format!(
-                        "{what} ist nach {} s {still}.",
-                        (timeout / 100.0).round() / 10.0
-                    )));
+                    let seconds = (timeout / 100.0).round() / 10.0;
+                    return Err(Halt::Failed(if *gone {
+                        tr!(
+                            "{what} ist nach {seconds} s immer noch da.",
+                            "{what} is still there after {seconds} s."
+                        )
+                    } else {
+                        tr!(
+                            "{what} ist nach {seconds} s nicht erschienen.",
+                            "{what} did not appear within {seconds} s."
+                        )
+                    }));
                 }
             }
         }
@@ -772,6 +889,29 @@ mod tests {
         assert_eq!(problems("break").len(), 1);
         assert_eq!(problems("click 1 2 3"), [(1, "„3“ ist hier zu viel.".into())]);
         assert_eq!(problems("type \"offen").len(), 1);
+    }
+
+    #[test]
+    fn everything_is_also_said_in_english() {
+        crate::lang::choose(crate::lang::Language::En);
+        let found = problems("klick\nclick 5\nwait soon\ntype hello\nclick 1 2 3\nloop");
+        let messages: Vec<&str> = found.iter().map(|p| p.1.as_str()).collect();
+        assert_eq!(
+            messages,
+            [
+                "There is no command “klick”.",
+                "Expected y here.",
+                "“soon” is not a time. Correct are 250ms, 1.5s, 2m or 100-300ms.",
+                "Put the text in quotation marks: \"hello\"",
+                "“3” does not belong here.",
+                "This “loop” has no “end”.",
+            ]
+        );
+        let (outcome, _, log, _) =
+            execute("click image “OK-Knopf”\nwait image \"Nie\" timeout 100ms");
+        assert_eq!(log, ["1 Clicked image “OK” at 7, 8"]);
+        let message = "Line 2: Image “NEVER” did not appear within 0.1 s.";
+        assert_eq!(outcome, Err(Halt::Failed(message.into())));
     }
 
     #[test]

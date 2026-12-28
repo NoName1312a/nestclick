@@ -7,7 +7,8 @@
   import TimeField from "../components/TimeField.svelte";
   import { api } from "../lib/api";
   import { app, freeName, newId } from "../lib/app.svelte";
-  import { BUTTONS, rate } from "../lib/format";
+  import { buttons, rate } from "../lib/format";
+  import { t } from "../lib/lang.svelte";
   import type { Clicker } from "../lib/types";
 
   const item = $derived(app.current("clicker"));
@@ -15,7 +16,7 @@
   function add() {
     const clicker: Clicker = {
       id: newId(),
-      name: freeName("Klicker", app.data.clickers),
+      name: freeName(t("Klicker", "Clicker"), app.data.clickers),
       hotkey: null,
       intervalMs: 100,
       intervalMaxMs: null,
@@ -32,7 +33,7 @@
     const copy = $state.snapshot(clicker);
     app.add({
       kind: "clicker",
-      item: { ...copy, id: newId(), hotkey: null, name: `${copy.name} Kopie` },
+      item: { ...copy, id: newId(), hotkey: null, name: `${copy.name} ${t("Kopie", "copy")}` },
     });
   }
 
@@ -55,9 +56,9 @@
 </script>
 
 <div class="split">
-  <ListPane kind="clicker" label="Klicker">
+  <ListPane kind="clicker" label={t("Klicker", "Clicker")}>
     {#snippet actions()}
-      <button class="button" onclick={add}><Icon name="plus" /> Neuer Klicker</button>
+      <button class="button" onclick={add}><Icon name="plus" /> {t("Neuer Klicker", "New clicker")}</button>
     {/snippet}
   </ListPane>
 
@@ -66,21 +67,21 @@
       <div class="editor">
         <EditorHead entry={{ kind: "clicker", item }} onduplicate={() => duplicate(item)} />
         <div class="form">
-          <span class="label">Abstand</span>
+          <span class="label">{t("Abstand", "Interval")}</span>
           <div class="stack">
             <Choice
-              label="Art des Abstands"
+              label={t("Art des Abstands", "Kind of interval")}
               value={item.intervalMaxMs !== null}
               options={[
-                { value: false, label: "Gleichmäßig" },
-                { value: true, label: "Zufällig" },
+                { value: false, label: t("Gleichmäßig", "Steady") },
+                { value: true, label: t("Zufällig", "Random") },
               ]}
               onchange={(random) =>
                 change(item, { intervalMaxMs: random ? item.intervalMs * 1.5 : null })}
             />
             <div class="row">
               <TimeField
-                label="Abstand"
+                label={t("Abstand", "Interval")}
                 value={item.intervalMs}
                 min={1}
                 onchange={(ms) =>
@@ -90,9 +91,9 @@
                   })}
               />
               {#if item.intervalMaxMs !== null}
-                bis
+                {t("bis", "to")}
                 <TimeField
-                  label="Höchster Abstand"
+                  label={t("Höchster Abstand", "Longest interval")}
                   value={item.intervalMaxMs}
                   min={item.intervalMs}
                   onchange={(ms) => change(item, { intervalMaxMs: ms })}
@@ -102,20 +103,20 @@
             <p class="hint">{rate(item.intervalMs, item.intervalMaxMs, item.double)}</p>
           </div>
 
-          <span class="label">Maustaste</span>
+          <span class="label">{t("Maustaste", "Mouse button")}</span>
           <div class="row">
             <Choice
-              label="Maustaste"
+              label={t("Maustaste", "Mouse button")}
               value={item.button}
-              options={BUTTONS}
+              options={buttons()}
               onchange={(button) => change(item, { button })}
             />
             <Choice
-              label="Klickart"
+              label={t("Klickart", "Kind of click")}
               value={item.double}
               options={[
-                { value: false, label: "Einfach" },
-                { value: true, label: "Doppelt" },
+                { value: false, label: t("Einfach", "Single") },
+                { value: true, label: t("Doppelt", "Double") },
               ]}
               onchange={(double) => change(item, { double })}
             />
@@ -127,8 +128,8 @@
               label="Position"
               value={item.point !== null}
               options={[
-                { value: false, label: "Am Mauszeiger" },
-                { value: true, label: "Feste Stelle" },
+                { value: false, label: t("Am Mauszeiger", "At the cursor") },
+                { value: true, label: t("Feste Stelle", "Fixed position") },
               ]}
               onchange={(fixed) => choosePlace(item, fixed)}
             />
@@ -150,45 +151,47 @@
                   onchange={(y) => change(item, { point: { ...point, y } })}
                 />
                 <button class="button" onclick={() => pick(item)}>
-                  <Icon name="target" /> Stelle zeigen
+                  <Icon name="target" /> {t("Stelle zeigen", "Pick on screen")}
                 </button>
               </div>
               <div class="row">
-                Streuung <NumberField
-                  label="Streuung in Pixeln"
+                {t("Streuung", "Spread")} <NumberField
+                  label={t("Streuung in Pixeln", "Spread in pixels")}
                   value={item.spread}
                   max={2000}
                   width={76}
                   onchange={(spread) => change(item, { spread })}
-                /> Pixel
+                /> {t("Pixel", "pixels")}
               </div>
             {:else}
               <p class="hint">
-                Startest du mit der Maus, beginnt das Klicken, sobald der Zeiger dieses Fenster
-                verlässt.
+                {t(
+                  "Startest du mit der Maus, beginnt das Klicken, sobald der Zeiger dieses Fenster verlässt.",
+                  "If you start with the mouse, clicking begins as soon as the cursor leaves this window.",
+                )}
               </p>
             {/if}
           </div>
 
-          <span class="label">Ende</span>
+          <span class="label">{t("Ende", "End")}</span>
           <div class="row">
             <Choice
-              label="Ende"
+              label={t("Ende", "End")}
               value={item.limit > 0}
               options={[
-                { value: false, label: "Bis ich stoppe" },
-                { value: true, label: "Nach Anzahl" },
+                { value: false, label: t("Bis ich stoppe", "Until I stop") },
+                { value: true, label: t("Nach Anzahl", "After a number") },
               ]}
               onchange={(limited) => change(item, { limit: limited ? 100 : 0 })}
             />
             {#if item.limit > 0}
               <NumberField
-                label="Anzahl"
+                label={t("Anzahl", "Number")}
                 value={item.limit}
                 min={1}
                 onchange={(limit) => change(item, { limit: Math.round(limit) })}
               />
-              {item.double ? "Doppelklicks" : "Klicks"}
+              {item.double ? t("Doppelklicks", "double clicks") : t("Klicks", "clicks")}
             {/if}
           </div>
         </div>
@@ -196,8 +199,13 @@
     {/key}
   {:else}
     <div class="empty">
-      <h2>Noch kein Klicker</h2>
-      <p class="hint">Ein Klicker drückt eine Maustaste in dem Abstand, den du einstellst.</p>
+      <h2>{t("Noch kein Klicker", "No clicker yet")}</h2>
+      <p class="hint">
+        {t(
+          "Ein Klicker drückt eine Maustaste in dem Abstand, den du einstellst.",
+          "A clicker presses a mouse button at the interval you set.",
+        )}
+      </p>
     </div>
   {/if}
 </div>

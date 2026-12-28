@@ -5,11 +5,9 @@
 Klickwerk takes repetitive clicks and typing off your hands: auto clicker, macro recorder, image
 recognition and small scripts in one app for Windows. Free, open source, no account, no ads.
 
-**The app's interface is in German.** Translations are welcome.
-
 **[Download](https://github.com/NoName1312a/klickwerk/releases/latest)**
 
-![Clicker page; the paper roll at the bottom moves with every click](docs/bilder/klicker.png)
+![Clicker page; the paper roll at the bottom moves with every click](docs/bilder/en/klicker.png)
 
 ## What it does
 
@@ -24,14 +22,14 @@ recognition and small scripts in one app for Windows. Free, open source, no acco
 - Edit, move, duplicate or delete every step, with undo
 - 0.1x to 10x speed, once, several times or endless
 
-![A macro as a punched paper roll and as a list](docs/bilder/makro.png)
+![A macro as a punched paper roll and as a list](docs/bilder/en/makro.png)
 
 **Image recognition**
 - Capture part of the screen or load a PNG
 - Searches all monitors or a chosen area
 - Set tolerance and click point, and test right away
 
-![A captured button with click point and search settings](docs/bilder/bild.png)
+![A captured button with click point and search settings](docs/bilder/en/bild.png)
 
 **Triggers**
 - When an image appears or a pixel takes on a color, Klickwerk clicks it or starts a profile
@@ -39,7 +37,7 @@ recognition and small scripts in one app for Windows. Free, open source, no acco
 **Scripts**
 - Simple commands such as `click`, `wait`, `loop` and `if image`
 - Mistakes are shown while you type, a log shows what happened
-- [All commands](docs/skripte.md) (in German; the commands themselves are English)
+- [All commands](docs/scripts.en.md)
 
 ```
 # Collect the reward as soon as it appears
@@ -50,12 +48,13 @@ loop
 end
 ```
 
-![Script editor with command list](docs/bilder/skript.png)
+![Script editor with command list](docs/bilder/en/skript.png)
 
 **Staying in control**
 - A hotkey for every profile, mouse buttons included
 - The emergency stop ends everything at once and releases held keys
 - Keeps running in the tray, light and dark theme
+- In English and German, following Windows or your choice in the settings
 
 ## Install
 
@@ -110,6 +109,15 @@ pnpm tauri build --no-bundle
 ```
 
 The app ends up in `src-tauri/target/release/klickwerk.exe`.
+
+| Command | Purpose |
+|---|---|
+| `pnpm tauri dev` | Start the app for development |
+| `pnpm check` | Check the types |
+| `pnpm test` | Tests of the interface |
+| `cargo test` in `src-tauri` | Tests of the core |
+
+Both languages stand next to each other in the code: `t("deutsch", "english")`.
 
 ## Contributing
 

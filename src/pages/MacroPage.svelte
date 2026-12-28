@@ -9,6 +9,7 @@
   import { api } from "../lib/api";
   import { app, freeName, newId } from "../lib/app.svelte";
   import { duration, macroLength } from "../lib/format";
+  import { t } from "../lib/lang.svelte";
   import type { Macro } from "../lib/types";
 
   const item = $derived(app.current("macro"));
@@ -18,7 +19,7 @@
   function add() {
     const macro: Macro = {
       id: newId(),
-      name: freeName("Makro", app.data.macros),
+      name: freeName(t("Makro", "Macro"), app.data.macros),
       hotkey: null,
       steps: [],
       speed: 1,
@@ -31,7 +32,7 @@
     const copy = $state.snapshot(macro) as Macro;
     app.add({
       kind: "macro",
-      item: { ...copy, id: newId(), hotkey: null, name: `${copy.name} Kopie` },
+      item: { ...copy, id: newId(), hotkey: null, name: `${copy.name} ${t("Kopie", "copy")}` },
     });
   }
 
@@ -42,27 +43,32 @@
 </script>
 
 <div class="split">
-  <ListPane kind="macro" label="Makros">
+  <ListPane kind="macro" label={t("Makros", "Macros")}>
     {#snippet actions()}
       <button class={["button", { danger: recording }]} onclick={() => app.attempt(api.toggleRecording)}>
         <Icon name={recording ? "stop" : "record"} />
-        {recording ? "Aufnahme beenden" : "Aufnehmen"}
+        {recording ? t("Aufnahme beenden", "Stop recording") : t("Aufnehmen", "Record")}
         {#if hotkey}<Keys {hotkey} />{/if}
       </button>
-      <button class="button" onclick={add}><Icon name="plus" /> Leeres Makro</button>
+      <button class="button" onclick={add}><Icon name="plus" /> {t("Leeres Makro", "Empty macro")}</button>
     {/snippet}
   </ListPane>
 
   {#if item}
     {#key item.id}
       <div class="editor">
-        <EditorHead entry={{ kind: "macro", item }} startLabel="Abspielen" onduplicate={() => duplicate(item)} />
+        <EditorHead entry={{ kind: "macro", item }} startLabel=
+          {t(
+            "Abspielen",
+            "Play",
+          )}
+         onduplicate={() => duplicate(item)} />
         <div class="form">
-          <span class="label">Tempo</span>
+          <span class="label">{t("Tempo", "Speed")}</span>
           <div class="row">
             <input
               type="range"
-              aria-label="Tempo"
+              aria-label={t("Tempo", "Speed")}
               min="-1"
               max="1"
               step="0.05"
@@ -71,36 +77,37 @@
                 change(item, { speed: Math.round(10 ** e.currentTarget.valueAsNumber * 10) / 10 })}
             />
             <NumberField
-              label="Tempo als Faktor"
+              label={t("Tempo als Faktor", "Speed as a factor")}
               value={item.speed}
               min={0.1}
               max={10}
               step={0.1}
               width={76}
               onchange={(speed) => change(item, { speed })}
-            />-fach
-            <span class="hint">Ein Durchlauf dauert {duration(macroLength(item.steps) / item.speed)}.</span>
+            />{t("-fach", "×")}
+            <span class="hint">{t("Ein Durchlauf dauert", "One run takes")}
+              {duration(macroLength(item.steps) / item.speed)}.</span>
           </div>
-          <span class="label">Wiederholen</span>
+          <span class="label">{t("Wiederholen", "Repeat")}</span>
           <div class="row">
             <Choice
-              label="Wiederholen"
+              label={t("Wiederholen", "Repeat")}
               value={item.repeat === 0}
               options={[
-                { value: false, label: "Anzahl" },
-                { value: true, label: "Bis ich stoppe" },
+                { value: false, label: t("Anzahl", "Number") },
+                { value: true, label: t("Bis ich stoppe", "Until I stop") },
               ]}
               onchange={(endless) => change(item, { repeat: endless ? 0 : 1 })}
             />
             {#if item.repeat > 0}
               <NumberField
-                label="Durchläufe"
+                label={t("Durchläufe", "Runs")}
                 value={item.repeat}
                 min={1}
                 max={1_000_000}
                 onchange={(repeat) => change(item, { repeat: Math.round(repeat) })}
               />
-              mal
+              {t("mal", "times")}
             {/if}
           </div>
         </div>
@@ -109,10 +116,12 @@
     {/key}
   {:else}
     <div class="empty">
-      <h2>Noch kein Makro</h2>
+      <h2>{t("Noch kein Makro", "No macro yet")}</h2>
       <p class="hint">
-        Starte die Aufnahme und führe vor, was wiederholt werden soll. Klicks in diesem Fenster zählen
-        nicht mit. Passwörter solltest du dabei nicht eintippen: Die Tasten werden lesbar gespeichert.
+        {t(
+          "Starte die Aufnahme und führe vor, was wiederholt werden soll. Klicks in diesem Fenster zählen nicht mit. Passwörter solltest du dabei nicht eintippen: Die Tasten werden lesbar gespeichert.",
+          "Start the recording and show what should be repeated. Clicks in this window do not count. Do not type passwords while recording: the keys are stored in readable form.",
+        )}
       </p>
     </div>
   {/if}

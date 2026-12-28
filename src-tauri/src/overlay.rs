@@ -31,6 +31,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
 
+use crate::lang::tr;
 use crate::model::{Rect, Rgb};
 use crate::screen::{grab, intersect, virtual_screen, Picture};
 
@@ -141,7 +142,7 @@ struct Picker {
 pub fn pick(mode: Mode) -> Result<Option<Pick>, String> {
     std::thread::spawn(move || unsafe { run_picker(mode) })
         .join()
-        .unwrap_or_else(|_| Err("Die Auswahl ist abgestürzt.".into()))
+        .unwrap_or_else(|_| Err(tr!("Die Auswahl ist abgestürzt.", "The selection crashed.")))
 }
 
 unsafe fn register(name: PCWSTR, procedure: WNDPROC) {
@@ -170,7 +171,9 @@ unsafe fn run_picker(mode: Mode) -> Result<Option<Pick>, String> {
     SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     let desktop = virtual_screen();
     let shot = grab(desktop)?;
-    let failed = || "Für die Auswahl fehlt der Speicher.".to_string();
+    let failed = || {
+        tr!("Für die Auswahl fehlt der Speicher.", "There is not enough memory for the selection.")
+    };
     let (w, h) = (desktop.w, desktop.h);
     let bright = Layer::new(w, h, shot.pixels.iter().copied()).ok_or_else(failed)?;
     // Halves every channel at once.
@@ -211,7 +214,10 @@ unsafe fn run_picker(mode: Mode) -> Result<Option<Pick>, String> {
     );
     if window.is_null() {
         DeleteObject(font);
-        return Err("Windows hat die Auswahl nicht geöffnet.".into());
+        return Err(tr!(
+            "Windows hat die Auswahl nicht geöffnet.",
+            "Windows did not open the selection."
+        ));
     }
     SetWindowLongPtrW(window, GWLP_USERDATA, &mut *picker as *mut Picker as isize);
     ShowWindow(window, SW_SHOWNA);
@@ -275,7 +281,7 @@ impl Picker {
     fn label(&self) -> String {
         match self.selection().filter(|_| self.mode == Mode::Area) {
             Some(area) => format!("{} × {}", area.w, area.h),
-            None if self.mode == Mode::Area => "Rahmen ziehen".into(),
+            None if self.mode == Mode::Area => tr!("Rahmen ziehen", "Drag a frame"),
             None => {
                 let color = self.shot.pixel(self.cursor.x as usize, self.cursor.y as usize);
                 String::from(color)

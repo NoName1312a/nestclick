@@ -3,6 +3,7 @@ mod core;
 mod hooks;
 mod input;
 mod keys;
+mod lang;
 mod model;
 mod overlay;
 mod playback;
@@ -20,9 +21,10 @@ use std::time::Duration;
 use base64::prelude::{Engine, BASE64_STANDARD};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, State, WindowEvent};
+use tauri::{AppHandle, Manager, State, WindowEvent, Wry};
 
 use crate::core::{Core, Status, TestResult};
+use crate::lang::{t, tr, Language};
 use crate::model::{Data, Entry, Kind, Point, Rect, Rgb, Settings};
 use crate::overlay::Mode;
 use crate::script::Problem;
@@ -32,9 +34,12 @@ type Shared<'a> = State<'a, Arc<Core>>;
 /// How long the window waits for a new hotkey.
 const ASK_FOR: Duration = Duration::from_secs(10);
 
+const TRAY: &str = "main";
+
 #[tauri::command]
-fn load(core: Shared) -> (Data, Status) {
-    (core.data(), core.status())
+fn load(core: Shared) -> (Data, Status, Language) {
+    let system = if lang::system_is_german() { Language::De } else { Language::En };
+    (core.data(), core.status(), system)
 }
 
 #[tauri::command]
@@ -43,8 +48,15 @@ fn save(core: Shared, entry: Entry) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn save_settings(core: Shared, settings: Settings) -> Result<(), String> {
-    core.save_settings(settings)
+fn save_settings(app: AppHandle, core: Shared, settings: Settings) -> Result<(), String> {
+    let before = lang::german();
+    core.save_settings(settings)?;
+    if lang::german() != before {
+        if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY), tray_menu(&app)) {
+            let _ = tray.set_menu(Some(menu));
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -110,7 +122,9 @@ fn capture_image(core: Shared) -> Result<(), String> {
 
 #[tauri::command(async)]
 fn import_image(core: Shared, name: String, png: String) -> Result<(), String> {
-    let bytes = BASE64_STANDARD.decode(png).map_err(|_| "Die Datei kam beschädigt an.")?;
+    let bytes = BASE64_STANDARD
+        .decode(png)
+        .map_err(|_| tr!("Die Datei kam beschädigt an.", "The file arrived damaged."))?;
     core.import_image(&name, &bytes)
 }
 
@@ -143,13 +157,22 @@ fn quit(app: &AppHandle) {
     app.exit(0);
 }
 
+fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let item = |id, text| MenuItem::with_id(app, id, text, true, None::<&str>);
+    Menu::with_items(
+        app,
+        &[
+            &item("open", t("Öffnen", "Open"))?,
+            &item("stop", t("Alles stoppen", "Stop everything"))?,
+            &item("quit", t("Beenden", "Quit"))?,
+        ],
+    )
+}
+
 fn build_tray(app: &tauri::App) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Öffnen", true, None::<&str>)?;
-    let stop = MenuItem::with_id(app, "stop", "Alles stoppen", true, None::<&str>)?;
-    let quit_item = MenuItem::with_id(app, "quit", "Beenden", true, None::<&str>)?;
-    let mut tray = TrayIconBuilder::new()
+    let mut tray = TrayIconBuilder::with_id(TRAY)
         .tooltip("Klickwerk")
-        .menu(&Menu::with_items(app, &[&open, &stop, &quit_item])?)
+        .menu(&tray_menu(app.handle())?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "open" => show_window(app),
@@ -233,5 +256,5 @@ pub fn run() {
             check_script
         ])
         .run(tauri::generate_context!())
-        .expect("Klickwerk konnte nicht starten");
+        .expect("Klickwerk could not start");
 }

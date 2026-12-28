@@ -2,6 +2,7 @@
   import Deck from "./components/Deck.svelte";
   import Icon from "./components/Icon.svelte";
   import { app, type Page } from "./lib/app.svelte";
+  import { lang, t } from "./lib/lang.svelte";
   import ClickerPage from "./pages/ClickerPage.svelte";
   import ImagePage from "./pages/ImagePage.svelte";
   import MacroPage from "./pages/MacroPage.svelte";
@@ -9,14 +10,18 @@
   import SettingsPage from "./pages/SettingsPage.svelte";
   import TriggerPage from "./pages/TriggerPage.svelte";
 
-  const PAGES: { page: Page; label: string }[] = [
-    { page: "clicker", label: "Klicker" },
-    { page: "macro", label: "Makros" },
-    { page: "image", label: "Bilder" },
-    { page: "trigger", label: "Auslöser" },
-    { page: "script", label: "Skripte" },
-    { page: "settings", label: "Einstellungen" },
-  ];
+  const pages: { page: Page; label: string }[] = $derived([
+    { page: "clicker", label: t("Klicker", "Clickers") },
+    { page: "macro", label: t("Makros", "Macros") },
+    { page: "image", label: t("Bilder", "Images") },
+    { page: "trigger", label: t("Auslöser", "Triggers") },
+    { page: "script", label: t("Skripte", "Scripts") },
+    { page: "settings", label: t("Einstellungen", "Settings") },
+  ]);
+
+  $effect(() => {
+    document.documentElement.lang = lang.current;
+  });
 
   $effect(() => {
     const { theme } = app.data.settings;
@@ -26,14 +31,14 @@
 </script>
 
 <div class="shell">
-  <nav aria-label="Bereiche">
+  <nav aria-label={t("Bereiche", "Sections")}>
     <p class="mark">Klickwerk</p>
-    {#each PAGES as { page, label } (page)}
+    {#each pages as { page, label } (page)}
       <button aria-current={app.page === page ? "page" : undefined} onclick={() => (app.page = page)}>
         <Icon name={page} />
         {label}
         {#if app.status.jobs.some((job) => job.kind === page)}
-          <span class="live" title="Läuft"></span>
+          <span class="live" title={t("Läuft", "Running")}></span>
         {/if}
       </button>
     {/each}
@@ -61,7 +66,12 @@
     {#each app.notices as notice (notice.id)}
       <div class={["notice", { error: notice.error }]}>
         <span>{notice.text}</span>
-        <button class="button quiet square" aria-label="Meldung schließen" onclick={() => app.dismiss(notice.id)}>
+        <button class="button quiet square" aria-label=
+          {t(
+            "Meldung schließen",
+            "Close message",
+          )}
+         onclick={() => app.dismiss(notice.id)}>
           <Icon name="close" />
         </button>
       </div>

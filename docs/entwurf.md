@@ -24,6 +24,8 @@ sind eigenständig.
 - **Bedienung:** Hotkey (Taste oder Maustaste) je Profil, dazu Aufnahme, Pause, Bild aufnehmen und
   Not-Stopp; Tray.
 
+Seit 0.2 gibt es die App auch auf Englisch.
+
 Später: Controller, App-Profile, Textkürzel, Linux/SteamOS, Installer mit Signatur, weitere Sprachen.
 
 ## Nicht vorgesehen
@@ -44,6 +46,7 @@ Anti-Cheat umgehen. Simulierte Eingaben sind als solche erkennbar, und das bleib
 |---|---|
 | `model.rs` | Gespeicherte Daten |
 | `store.rs` | Laden und Speichern (`%APPDATA%\de.klickwerk`) |
+| `lang.rs` | Deutsch oder Englisch (Oberfläche: `src/lib/lang.svelte.ts`) |
 | `keys.rs` | Tastennamen und Hotkeys |
 | `input.rs` | Eingaben senden |
 | `hooks.rs` | Tastatur und Maus mitlesen: Hotkeys, Aufnahme |
@@ -56,6 +59,8 @@ Anti-Cheat umgehen. Simulierte Eingaben sind als solche erkennbar, und das bleib
 
 Entscheidungen:
 
+- Beide Sprachen stehen an jeder Stelle nebeneinander: `t("deutsch", "english")`. So fehlt nie eine
+  Übersetzung, und man sieht beim Lesen, was dort steht. Skriptbefehle sind in beiden Sprachen gleich.
 - Koordinaten sind echte Pixel des gesamten Desktops. Monitore links vom Hauptmonitor haben negative Werte.
 - Jeder Lauf ist ein eigener Thread. Er merkt sich, was er gedrückt hält, und lässt es bei Stopp,
   Pause und Fehler los.

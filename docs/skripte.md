@@ -1,5 +1,7 @@
 # Skripte
 
+[English](scripts.en.md)
+
 Ein Befehl je Zeile. Groß- und Kleinschreibung ist egal, Einrücken ist freiwillig. Was hinter `//`
 steht oder mit `#` beginnt, ist ein Kommentar.
 

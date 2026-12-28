@@ -1,6 +1,6 @@
 <script lang="ts">
   import { duration } from "../lib/format";
-  import { punch, ROLL_LANES } from "../lib/roll";
+  import { punch, rollLanes } from "../lib/roll";
   import type { Step } from "../lib/types";
 
   let {
@@ -17,6 +17,7 @@
 
   let width = $state(600);
 
+  const lanes = $derived(rollLanes());
   const roll = $derived(punch(steps));
   const perMs = $derived(
     Math.max(MIN_PIXELS_PER_SECOND / 1000, (width - 2 * PAD) / Math.max(roll.length, 500)),
@@ -36,13 +37,13 @@
 <!-- The step list below offers the same selection to the keyboard. -->
 <div class="roll" aria-hidden="true">
   <ul>
-    {#each ROLL_LANES as lane (lane)}<li>{lane}</li>{/each}
+    {#each lanes as lane (lane)}<li>{lane}</li>{/each}
   </ul>
   <div class="paper" bind:clientWidth={width}>
-    <svg width={paper} height={ROLL_LANES.length * LANE + 18}>
+    <svg width={paper} height={lanes.length * LANE + 18}>
       {#each ticks as ms (ms)}
-        <line x1={PAD + ms * perMs} x2={PAD + ms * perMs} y1="0" y2={ROLL_LANES.length * LANE + 2} />
-        <text x={PAD + ms * perMs + 3} y={ROLL_LANES.length * LANE + 14}>{duration(ms)}</text>
+        <line x1={PAD + ms * perMs} x2={PAD + ms * perMs} y1="0" y2={lanes.length * LANE + 2} />
+        <text x={PAD + ms * perMs + 3} y={lanes.length * LANE + 14}>{duration(ms)}</text>
       {/each}
       {#each roll.holes as hole, i (i)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

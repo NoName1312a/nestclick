@@ -55,6 +55,7 @@ end
 - Eigene Hotkeys für jedes Profil, auch auf Maustasten
 - Not-Stopp beendet sofort alles und lässt gehaltene Tasten los
 - Läuft im Infobereich weiter, helles und dunkles Design
+- Auf Deutsch und Englisch, passend zu Windows oder nach deiner Wahl in den Einstellungen
 
 ## Installieren
 
@@ -118,7 +119,8 @@ Die App liegt danach in `src-tauri/target/release/klickwerk.exe`.
 | `cargo test` in `src-tauri` | Tests des Kerns |
 
 Mit der Umgebungsvariable `KLICKWERK_DATEN` nimmt die App einen anderen Datenordner, zum Beispiel zum
-Ausprobieren. Aufbau und Entscheidungen stehen im [Entwurf](docs/entwurf.md).
+Ausprobieren. Beide Sprachen stehen im Code nebeneinander: `t("deutsch", "english")`. Aufbau und
+Entscheidungen stehen im [Entwurf](docs/entwurf.md).
 
 ## Mitmachen
 

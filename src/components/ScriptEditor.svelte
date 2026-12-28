@@ -1,7 +1,8 @@
 <script lang="ts">
   import { api } from "../lib/api";
   import { app } from "../lib/app.svelte";
-  import { COMMANDS } from "../lib/commands";
+  import { t } from "../lib/lang.svelte";
+  import { commands } from "../lib/commands";
   import type { Problem, Script } from "../lib/types";
   import Icon from "./Icon.svelte";
 
@@ -85,10 +86,10 @@
   <div class="work">
     <div class="row">
       <button class="button" onclick={() => insertPoint(false)}>
-        <Icon name="target" /> Stelle einfügen
+        <Icon name="target" /> {t("Stelle einfügen", "Insert position")}
       </button>
       <button class="button" onclick={() => insertPoint(true)}>
-        <Icon name="target" /> Farbe einfügen
+        <Icon name="target" /> {t("Farbe einfügen", "Insert color")}
       </button>
     </div>
     <div class="code">
@@ -100,7 +101,7 @@
       <textarea
         bind:this={area}
         bind:value={script.text}
-        aria-label="Skript"
+        aria-label={t("Skript", "Script")}
         spellcheck="false"
         autocapitalize="off"
         wrap="off"
@@ -112,28 +113,28 @@
     <div role="status">
       {#each problems as problem (problem.line + problem.message)}
         <button class="finding problem" onclick={() => goTo(problem.line)}>
-          Zeile {problem.line}: {problem.message}
+          {t("Zeile", "Line")} {problem.line}: {problem.message}
         </button>
       {:else}
-        <p class="hint">Keine Fehler.</p>
+        <p class="hint">{t("Keine Fehler.", "No mistakes.")}</p>
       {/each}
     </div>
-    <h2>Protokoll</h2>
+    <h2>{t("Protokoll", "Log")}</h2>
     <div class="log" bind:this={logPane}>
       {#each log as entry, i (i)}
         <div>
           <span>{entry.line > 0 ? entry.line : ""}</span>{entry.text}
         </div>
       {:else}
-        <p class="hint">Hier erscheint, was das Skript tut.</p>
+        <p class="hint">{t("Hier erscheint, was das Skript tut.", "What the script does shows up here.")}</p>
       {/each}
     </div>
   </div>
 
-  <aside aria-label="Befehle">
-    <h2>Befehle</h2>
-    {#each COMMANDS as command (command.code)}
-      <button title="Einfügen" onclick={() => insert(command.code)}>
+  <aside aria-label={t("Befehle", "Commands")}>
+    <h2>{t("Befehle", "Commands")}</h2>
+    {#each commands() as command (command.code)}
+      <button title={t("Einfügen", "Insert")} onclick={() => insert(command.code)}>
         <code>{command.code}</code>
         <span>{command.text}</span>
       </button>

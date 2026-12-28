@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api } from "../lib/api";
   import { app } from "../lib/app.svelte";
+  import { t } from "../lib/lang.svelte";
   import { buttonName, duration, keyLabel, stepLength } from "../lib/format";
   import type { Button, Step } from "../lib/types";
   import Icon from "./Icon.svelte";
@@ -28,7 +29,14 @@
     if (!hotkey) return;
     // Modifiers are steps of their own; this step is only about the key itself.
     const key = hotkey.endsWith("+") ? "+" : (hotkey.split("+").at(-1) ?? hotkey);
-    if (key.startsWith("mouse")) app.notify("Das ist eine Maustaste. Nimm dafür einen Klick.", true);
+    if (key.startsWith("mouse"))
+      app.notify(
+        t(
+          "Das ist eine Maustaste. Nimm dafür einen Klick.",
+          "This is a mouse button. Use a click for it.",
+        ),
+        true,
+      );
     else change({ key });
   }
 
@@ -41,14 +49,19 @@
 </script>
 
 <div class="fields">
-  <span>Vorher warten</span>
-  <TimeField label="Vorher warten" value={step.wait} onchange={(wait) => change({ wait })} />
+  <span>{t("Vorher warten", "Wait before")}</span>
+  <TimeField label=
+    {t(
+      "Vorher warten",
+      "Wait before",
+    )}
+   value={step.wait} onchange={(wait) => change({ wait })} />
 
   {#if "button" in step}
-    <span>Maustaste</span>
+    <span>{t("Maustaste", "Mouse button")}</span>
     <select
       class="input"
-      aria-label="Maustaste"
+      aria-label={t("Maustaste", "Mouse button")}
       value={step.button}
       onchange={(e) => change({ button: e.currentTarget.value })}
     >
@@ -59,19 +72,24 @@
   {/if}
 
   {#if "x" in step}
-    <span>Stelle</span>
+    <span>{t("Stelle", "Position")}</span>
     <div class="row">
       x <NumberField label="x" value={step.x} min={-32768} max={32767} onchange={(x) => change({ x })} />
       y <NumberField label="y" value={step.y} min={-32768} max={32767} onchange={(y) => change({ y })} />
-      <button class="button" onclick={pick}><Icon name="target" /> Stelle zeigen</button>
+      <button class="button" onclick={pick}><Icon name="target" /> 
+        {t(
+          "Stelle zeigen",
+          "Pick on screen",
+        )}
+      </button>
     </div>
   {/if}
 
   {#if step.type === "scroll"}
-    <span>Mausrad</span>
+    <span>{t("Mausrad", "Wheel")}</span>
     <div class="row">
       <NumberField
-        label="Raster"
+        label={t("Raster", "Notches")}
         value={Math.abs(step.dy || step.dx)}
         min={0.1}
         max={1000}
@@ -85,7 +103,7 @@
       />
       <select
         class="input"
-        aria-label="Richtung"
+        aria-label={t("Richtung", "Direction")}
         value={step.dy !== 0 ? (step.dy > 0 ? "up" : "down") : step.dx > 0 ? "right" : "left"}
         onchange={(e) => {
           const amount = Math.abs(step.dy || step.dx);
@@ -96,24 +114,29 @@
           });
         }}
       >
-        <option value="up">hoch</option>
-        <option value="down">runter</option>
-        <option value="left">nach links</option>
-        <option value="right">nach rechts</option>
+        <option value="up">{t("hoch", "up")}</option>
+        <option value="down">{t("runter", "down")}</option>
+        <option value="left">{t("nach links", "left")}</option>
+        <option value="right">{t("nach rechts", "right")}</option>
       </select>
     </div>
   {/if}
 
   {#if "key" in step}
-    <span>Taste</span>
+    <span>{t("Taste", "Key")}</span>
     <button class={["button key", { asking }]} onclick={askKey}>
-      {asking ? "Taste drücken" : keyLabel(step.key)}
+      {asking ? t("Taste drücken", "Press a key") : keyLabel(step.key)}
     </button>
   {/if}
 
   {#if "hold" in step}
-    <span>Gedrückt halten</span>
-    <TimeField label="Gedrückt halten" value={step.hold} onchange={(hold) => change({ hold })} />
+    <span>{t("Gedrückt halten", "Hold for")}</span>
+    <TimeField label=
+      {t(
+        "Gedrückt halten",
+        "Hold for",
+      )}
+     value={step.hold} onchange={(hold) => change({ hold })} />
   {/if}
 
   {#if step.type === "text"}
@@ -127,24 +150,33 @@
   {/if}
 
   {#if "image" in step}
-    <span>Bild</span>
+    <span>{t("Bild", "Image")}</span>
     <ImageSelect value={step.image} onchange={(image) => change({ image })} />
-    <span>Höchstens warten</span>
+    <span>{t("Höchstens warten", "Wait at most")}</span>
     <div class="row">
       <TimeField
-        label="Höchstens warten"
+        label={t("Höchstens warten", "Wait at most")}
         value={step.timeout}
         onchange={(timeout) => change({ timeout })}
       />
-      <span class="hint">{step.timeout === 0 ? "0 wartet ohne Ende." : "Danach bricht das Makro ab."}</span>
+      <span class="hint">
+        {step.timeout === 0
+          ? t("0 wartet ohne Ende.", "0 waits forever.")
+          : t("Danach bricht das Makro ab.", "After that the macro stops.")}
+      </span>
     </div>
   {/if}
 
   {#if step.type === "path"}
-    <span>Weg</span>
+    <span>{t("Weg", "Path")}</span>
     <div class="row">
-      {step.points.length} Punkte in {duration(stepLength(step))}
-      <button class="button" onclick={jump}>Durch direkten Sprung ersetzen</button>
+      {step.points.length} {t("Punkte in", "points in")} {duration(stepLength(step))}
+      <button class="button" onclick={jump}>
+        {t(
+          "Durch direkten Sprung ersetzen",
+          "Replace with a direct jump",
+        )}
+      </button>
     </div>
   {/if}
 </div>

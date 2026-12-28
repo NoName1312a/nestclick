@@ -14,6 +14,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetSystemMetrics, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
 };
 
+use crate::lang::tr;
 use crate::model::{Rect, Rgb};
 
 /// Pixels are 0xAARRGGBB. In a picture an alpha of 0 means: any colour will do.
@@ -67,7 +68,9 @@ impl Picture {
 
     pub fn from_png(bytes: &[u8]) -> Result<Picture, String> {
         let image = image::load_from_memory_with_format(bytes, image::ImageFormat::Png)
-            .map_err(|e| format!("Das ist kein lesbares PNG ({e})."))?
+            .map_err(|e| {
+                tr!("Das ist kein lesbares PNG ({e}).", "This is not a readable PNG ({e}).")
+            })?
             .to_rgba8();
         let pixels = image
             .pixels()
@@ -81,8 +84,13 @@ impl Picture {
     }
 
     pub fn load(path: &Path) -> Result<Picture, String> {
-        let bytes = std::fs::read(path)
-            .map_err(|e| format!("Die Bilddatei {} fehlt ({e}).", path.display()))?;
+        let bytes = std::fs::read(path).map_err(|e| {
+            tr!(
+                "Die Bilddatei {} fehlt ({e}).",
+                "The image file {} is missing ({e}).",
+                path.display()
+            )
+        })?;
         Picture::from_png(&bytes)
     }
 
@@ -92,16 +100,26 @@ impl Picture {
             let [b, g, r, a] = value.to_le_bytes();
             target.0 = [r, g, b, a];
         }
-        image.save(path).map_err(|e| format!("Das Bild ließ sich nicht speichern: {e}"))
+        image.save(path).map_err(|e| {
+            tr!("Das Bild ließ sich nicht speichern: {e}", "The image could not be saved: {e}")
+        })
     }
 }
 
 /// Copies a part of the screen. Works for the desktop, windows and borderless games; a game in
 /// exclusive full screen only gives black.
 pub fn grab(rect: Rect) -> Result<Picture, String> {
-    let failed = || "Windows hat den Bildschirm nicht herausgegeben.".to_string();
+    let failed = || {
+        tr!(
+            "Windows hat den Bildschirm nicht herausgegeben.",
+            "Windows did not hand over the screen."
+        )
+    };
     if rect.w <= 0 || rect.h <= 0 {
-        return Err("Der Bereich liegt außerhalb des Bildschirms.".into());
+        return Err(tr!(
+            "Der Bereich liegt außerhalb des Bildschirms.",
+            "The area is outside the screen."
+        ));
     }
     unsafe {
         let screen = GetDC(null_mut());
@@ -143,8 +161,9 @@ pub fn grab(rect: Rect) -> Result<Picture, String> {
 
 pub fn pixel_at(x: i32, y: i32) -> Result<Rgb, String> {
     let spot = Rect { x, y, w: 1, h: 1 };
-    let spot = intersect(spot, virtual_screen())
-        .ok_or_else(|| format!("Der Punkt {x}, {y} liegt auf keinem Monitor."))?;
+    let spot = intersect(spot, virtual_screen()).ok_or_else(|| {
+        tr!("Der Punkt {x}, {y} liegt auf keinem Monitor.", "The point {x}, {y} is on no monitor.")
+    })?;
     Ok(grab(spot)?.pixel(0, 0))
 }
 
@@ -189,7 +208,10 @@ impl Needle {
             .map(|(i, value)| ((i % picture.width) as u32, (i / picture.width) as u32, *value))
             .collect();
         if solid.is_empty() {
-            return Err("Das Bild ist leer oder ganz durchsichtig.".into());
+            return Err(tr!(
+                "Das Bild ist leer oder ganz durchsichtig.",
+                "The image is empty or fully transparent."
+            ));
         }
         let common = most_common(&solid);
         let (background, details): (Vec<_>, Vec<_>) =
@@ -282,7 +304,9 @@ impl Needle {
                 }
                 for x in 0..columns {
                     let floor = best.map_or(min, |b| b.score);
-                    let Some(score) = self.score(screen, x, y, floor) else { continue };
+                    let Some(score) = self.score(screen, x, y, floor) else {
+                        continue;
+                    };
                     if best.is_none_or(|b| score > b.score) {
                         best = Some(Found { x, y, score });
                         if score >= 1.0 {

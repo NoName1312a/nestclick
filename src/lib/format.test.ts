@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { duration, keyLabel, keyLabels, macroLength, rate, stepText } from "./format";
+import { lang } from "./lang.svelte";
+
+afterEach(() => {
+  lang.current = "de";
+});
 
 describe("Tasten", () => {
   it("heißen wie auf einer deutschen Tastatur", () => {
@@ -47,5 +52,25 @@ describe("Makroschritte", () => {
         { wait: 5, type: "keyDown", key: "a" },
       ]),
     ).toBe(205);
+  });
+});
+
+describe("Englisch", () => {
+  it("gilt für Tasten, Zahlen und Sätze", () => {
+    lang.current = "en";
+    const name = () => "OK";
+    expect(keyLabel("ctrl+shift+f8")).toBe("Ctrl + Shift + F8");
+    expect(keyLabel("vk200")).toBe("Key 200");
+    expect(duration(1500)).toBe("1.5 s");
+    expect(rate(1, null)).toBe("That is up to 1,000 clicks per second.");
+    expect(rate(1000, null, true)).toBe("That is 1 double click per second.");
+    expect(rate(90_000, 100_000)).toBe("About one click every 1 min 35 s.");
+    expect(stepText({ wait: 0, type: "down", button: "left", x: 4, y: 5 }, name)).toBe(
+      "Press left button at 4, 5",
+    );
+    expect(stepText({ wait: 0, type: "keyUp", key: "shift" }, name)).toBe("Release Shift");
+    expect(stepText({ wait: 0, type: "waitImage", image: "a", timeout: 0 }, name)).toBe(
+      "Wait for image “OK”",
+    );
   });
 });

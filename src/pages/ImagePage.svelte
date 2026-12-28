@@ -9,6 +9,7 @@
   import { api } from "../lib/api";
   import { app } from "../lib/app.svelte";
   import { number } from "../lib/format";
+  import { t } from "../lib/lang.svelte";
   import type { Picture, TestResult } from "../lib/types";
 
   const item = $derived(app.current("image"));
@@ -76,23 +77,35 @@
     image.click ?? { x: Math.floor(image.width / 2), y: Math.floor(image.height / 2) };
 
   function describe({ found, score, rect, ms }: TestResult): string {
-    if (found && rect) return `Gefunden bei ${rect.x}, ${rect.y} mit ${number(score ?? 0)} % in ${ms} ms.`;
-    if (score !== null && rect)
-      return `Nicht gefunden. Am ähnlichsten ist die Stelle bei ${rect.x}, ${rect.y} mit ${number(score)} %.`;
-    return "Gerade nicht auf dem Bildschirm zu sehen.";
+    if (score !== null && rect) {
+      const at = `${rect.x}, ${rect.y}`;
+      const match = number(score);
+      return found
+        ? t(`Gefunden bei ${at} mit ${match} % in ${ms} ms.`, `Found at ${at} with ${match}% in ${ms} ms.`)
+        : t(
+            `Nicht gefunden. Am ähnlichsten ist die Stelle bei ${at} mit ${match} %.`,
+            `Not found. The closest place is at ${at} with ${match}%.`,
+          );
+    }
+    return t("Gerade nicht auf dem Bildschirm zu sehen.", "Not on the screen right now.");
   }
 </script>
 
 <div class="split">
-  <ListPane kind="image" label="Bilder">
+  <ListPane kind="image" label={t("Bilder", "Images")}>
     {#snippet actions()}
       <button class="button" onclick={() => app.attempt(api.captureImage)}>
-        <Icon name="image" /> Ausschnitt aufnehmen
+        <Icon name="image" /> {t("Ausschnitt aufnehmen", "Capture part")}
       </button>
-      <button class="button" onclick={() => files.click()}><Icon name="plus" /> PNG laden</button>
+      <button class="button" onclick={() => files.click()}><Icon name="plus" /> 
+        {t(
+          "PNG laden",
+          "Load PNG",
+        )}
+      </button>
       <input bind:this={files} type="file" accept="image/png" hidden onchange={load} />
       {#if hotkey}
-        <p class="hint">Aus einem Spiel heraus: <Keys {hotkey} /></p>
+        <p class="hint">{t("Aus einem Spiel heraus:", "From inside a game:")} <Keys {hotkey} /></p>
       {/if}
     {/snippet}
     {#snippet thumb(id)}<Thumb {id} />{/snippet}
@@ -126,82 +139,107 @@
         </div>
 
         <div class="form">
-          <span class="label">Suche</span>
+          <span class="label">{t("Suche", "Search")}</span>
           <div class="stack">
             <button class="button main" disabled={testing} onclick={() => runTest(item)}>
-              {testing ? "Sucht …" : "Jetzt suchen"}
+              {testing ? t("Sucht …", "Searching …") : t("Jetzt suchen", "Search now")}
             </button>
             <p class="hint" role="status">
               {#if test?.id === item.id}
                 {describe(test.result)}
               {:else}
-                Zeigt dir, ob und wo das Bild gerade zu sehen ist. Dieses Fenster zählt dabei nicht mit.
+                {t(
+                  "Zeigt dir, ob und wo das Bild gerade zu sehen ist. Dieses Fenster zählt dabei nicht mit.",
+                  "Shows whether and where the image is on the screen right now. This window does not count.",
+                )}
               {/if}
             </p>
           </div>
 
-          <span class="label">Klickpunkt</span>
+          <span class="label">{t("Klickpunkt", "Click point")}</span>
           <div class="row">
             x <NumberField
-              label="Klickpunkt x"
+              label={t("Klickpunkt x", "Click point x")}
               value={point.x}
               max={item.width - 1}
               width={76}
               onchange={(x) => change(item, { click: { ...point, x } })}
             />
             y <NumberField
-              label="Klickpunkt y"
+              label={t("Klickpunkt y", "Click point y")}
               value={point.y}
               max={item.height - 1}
               width={76}
               onchange={(y) => change(item, { click: { ...point, y } })}
             />
             {#if item.click}
-              <button class="button" onclick={() => change(item, { click: null })}>In die Mitte</button>
+              <button class="button" onclick={() => change(item, { click: null })}>
+                {t(
+                  "In die Mitte",
+                  "Center it",
+                )}
+              </button>
             {/if}
-            <span class="hint">Oder klicke ins Bild.</span>
+            <span class="hint">{t("Oder klicke ins Bild.", "Or click in the image.")}</span>
           </div>
 
-          <span class="label">Suchbereich</span>
+          <span class="label">{t("Suchbereich", "Search area")}</span>
           <div class="stack">
             <Choice
-              label="Suchbereich"
+              label={t("Suchbereich", "Search area")}
               value={item.region !== null}
               options={[
-                { value: false, label: "Alle Monitore" },
-                { value: true, label: "Ausschnitt" },
+                { value: false, label: t("Alle Monitore", "All monitors") },
+                { value: true, label: t("Ausschnitt", "Part of the screen") },
               ]}
               onchange={(limited) => chooseRegion(item, limited)}
             />
             {#if item.region}
               <div class="row">
-                {item.region.w} × {item.region.h} Pixel ab {item.region.x}, {item.region.y}
-                <button class="button" onclick={() => pickRegion(item)}>Neu aufziehen</button>
+                {item.region.w} × {item.region.h}
+                {t("Pixel ab", "pixels from")}
+                {item.region.x}, {item.region.y}
+                <button class="button" onclick={() => pickRegion(item)}>
+                  {t(
+                    "Neu aufziehen",
+                    "Draw again",
+                  )}
+                </button>
               </div>
             {:else}
-              <p class="hint">Ein kleiner Ausschnitt macht die Suche schneller.</p>
+              <p class="hint">
+                {t(
+                  "Ein kleiner Ausschnitt macht die Suche schneller.",
+                  "A small area makes the search faster.",
+                )}
+              </p>
             {/if}
           </div>
 
-          <span class="label">Farbabweichung</span>
+          <span class="label">{t("Farbabweichung", "Color difference")}</span>
           <div class="stack">
             <div class="row">
-              bis <NumberField
-                label="Erlaubte Farbabweichung"
+              {t("bis", "up to")} <NumberField
+                label={t("Erlaubte Farbabweichung", "Allowed color difference")}
                 value={item.tolerance}
                 max={120}
                 width={76}
                 onchange={(tolerance) => change(item, { tolerance: Math.round(tolerance) })}
-              /> von 255
+              /> {t("von 255", "of 255")}
             </div>
-            <p class="hint">Höher, wenn Licht oder Hintergrund im Bild schwanken.</p>
+            <p class="hint">
+              {t(
+                "Höher, wenn Licht oder Hintergrund im Bild schwanken.",
+                "Higher if the light or background in the image varies.",
+              )}
+            </p>
           </div>
 
-          <span class="label">Übereinstimmung</span>
+          <span class="label">{t("Übereinstimmung", "Match")}</span>
           <div class="stack">
             <div class="row">
-              mindestens <NumberField
-                label="Nötige Übereinstimmung in Prozent"
+              {t("mindestens", "at least")} <NumberField
+                label={t("Nötige Übereinstimmung in Prozent", "Required match in percent")}
                 value={item.minMatch}
                 min={50}
                 max={100}
@@ -209,17 +247,24 @@
                 onchange={(minMatch) => change(item, { minMatch })}
               /> %
             </div>
-            <p class="hint">So viele Bildpunkte müssen passen. Niedriger findet mehr, aber auch Falsches.</p>
+            <p class="hint">
+              {t(
+                "So viele Bildpunkte müssen passen. Niedriger findet mehr, aber auch Falsches.",
+                "This many pixels must fit. Lower finds more, but also wrong places.",
+              )}
+            </p>
           </div>
         </div>
       </div>
     {/key}
   {:else}
     <div class="empty">
-      <h2>Noch kein Bild</h2>
+      <h2>{t("Noch kein Bild", "No image yet")}</h2>
       <p class="hint">
-        Nimm einen Knopf oder ein Symbol vom Bildschirm auf. Auslöser, Makros und Skripte können dann
-        darauf warten oder es anklicken.
+        {t(
+          "Nimm einen Knopf oder ein Symbol vom Bildschirm auf. Auslöser, Makros und Skripte können dann darauf warten oder es anklicken.",
+          "Capture a button or an icon from the screen. Triggers, macros and scripts can then wait for it or click it.",
+        )}
       </p>
     </div>
   {/if}

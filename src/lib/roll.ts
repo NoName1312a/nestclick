@@ -1,14 +1,15 @@
 // Turns a macro into the holes of its paper roll.
 import { stepLength } from "./format";
+import { t } from "./lang.svelte";
 import type { Step } from "./types";
 
-export const ROLL_LANES = [
-  "Bewegung",
-  "Linke Taste",
-  "Andere Tasten",
-  "Tastatur",
-  "Mausrad",
-  "Bild",
+export const rollLanes = () => [
+  t("Bewegung", "Movement"),
+  t("Linke Taste", "Left button"),
+  t("Andere Tasten", "Other buttons"),
+  t("Tastatur", "Keyboard"),
+  t("Mausrad", "Wheel"),
+  t("Bild", "Image"),
 ];
 
 export type Hole = { lane: number; from: number; to: number; step: number };

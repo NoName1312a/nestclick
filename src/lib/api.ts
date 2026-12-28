@@ -1,8 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { Language } from "./lang.svelte";
 import type { Data, Entry, Kind, Point, Problem, Rect, Settings, Status, TestResult } from "./types";
 
 export const api = {
-  load: () => invoke<[Data, Status]>("load"),
+  load: () => invoke<[Data, Status, Language]>("load"),
   save: (entry: Entry) => invoke<void>("save", { entry }),
   saveSettings: (settings: Settings) => invoke<void>("save_settings", { settings }),
   remove: (kind: Kind, id: string) => invoke<void>("remove", { kind, id }),

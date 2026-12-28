@@ -8,21 +8,22 @@
   import TimeField from "../components/TimeField.svelte";
   import { api } from "../lib/api";
   import { app, freeName, newId } from "../lib/app.svelte";
-  import { BUTTONS } from "../lib/format";
+  import { buttons } from "../lib/format";
+  import { t } from "../lib/lang.svelte";
   import type { Kind, Trigger, Watch } from "../lib/types";
 
-  const TARGETS: { kind: Kind; label: string }[] = [
-    { kind: "clicker", label: "Klicker" },
-    { kind: "macro", label: "Makros" },
-    { kind: "script", label: "Skripte" },
-  ];
+  const targets: { kind: Kind; label: string }[] = $derived([
+    { kind: "clicker", label: t("Klicker", "Clickers") },
+    { kind: "macro", label: t("Makros", "Macros") },
+    { kind: "script", label: t("Skripte", "Scripts") },
+  ]);
 
   const item = $derived(app.current("trigger"));
 
   function add() {
     const trigger: Trigger = {
       id: newId(),
-      name: freeName("Auslöser", app.data.triggers),
+      name: freeName(t("Auslöser", "Trigger"), app.data.triggers),
       hotkey: null,
       watch: { type: "image", image: app.data.images[0]?.id ?? "" },
       reaction: { type: "click", button: "left" },
@@ -36,7 +37,7 @@
     const copy = $state.snapshot(trigger) as Trigger;
     app.add({
       kind: "trigger",
-      item: { ...copy, id: newId(), hotkey: null, name: `${copy.name} Kopie` },
+      item: { ...copy, id: newId(), hotkey: null, name: `${copy.name} ${t("Kopie", "copy")}` },
     });
   }
 
@@ -64,7 +65,7 @@
 
   function chooseReaction(trigger: Trigger, type: Trigger["reaction"]["type"]) {
     if (type === "click") return change(trigger, { reaction: { type, button: "left" } });
-    const kind = TARGETS.find((target) => app.list(target.kind).length > 0)?.kind ?? "macro";
+    const kind = targets.find((target) => app.list(target.kind).length > 0)?.kind ?? "macro";
     change(trigger, { reaction: { type, kind, id: app.list(kind)[0]?.id ?? "" } });
   }
 
@@ -75,9 +76,9 @@
 </script>
 
 <div class="split">
-  <ListPane kind="trigger" label="Auslöser">
+  <ListPane kind="trigger" label={t("Auslöser", "Triggers")}>
     {#snippet actions()}
-      <button class="button" onclick={add}><Icon name="plus" /> Neuer Auslöser</button>
+      <button class="button" onclick={add}><Icon name="plus" /> {t("Neuer Auslöser", "New trigger")}</button>
     {/snippet}
   </ListPane>
 
@@ -86,18 +87,18 @@
       <div class="editor">
         <EditorHead
           entry={{ kind: "trigger", item }}
-          startLabel="Beobachten"
+          startLabel={t("Beobachten", "Watch")}
           onduplicate={() => duplicate(item)}
         />
         <div class="form">
-          <span class="label">Wenn</span>
+          <span class="label">{t("Wenn", "When")}</span>
           <div class="stack">
             <Choice
-              label="Wenn"
+              label={t("Wenn", "When")}
               value={item.watch.type}
               options={[
-                { value: "image", label: "ein Bild erscheint" },
-                { value: "pixel", label: "ein Pixel eine Farbe hat" },
+                { value: "image", label: t("ein Bild erscheint", "an image appears") },
+                { value: "pixel", label: t("ein Pixel eine Farbe hat", "a pixel has a color") },
               ]}
               onchange={(type) => chooseWatch(item, type)}
             />
@@ -110,40 +111,40 @@
               {const watch = $derived(item.watch)}
               <div class="row">
                 <span class="swatch" style:background={watch.color}></span>
-                {watch.color} bei {watch.x}, {watch.y}
+                {watch.color} {t("bei", "at")} {watch.x}, {watch.y}
                 <button class="button" onclick={() => pickPixel(item)}>
-                  <Icon name="target" /> Pixel zeigen
+                  <Icon name="target" /> {t("Pixel zeigen", "Pick a pixel")}
                 </button>
               </div>
               <div class="row">
-                Farbabweichung bis <NumberField
-                  label="Erlaubte Farbabweichung"
+                {t("Farbabweichung bis", "Color difference up to")} <NumberField
+                  label={t("Erlaubte Farbabweichung", "Allowed color difference")}
                   value={watch.tolerance}
                   max={120}
                   width={76}
                   onchange={(tolerance) =>
                     change(item, { watch: { ...watch, tolerance: Math.round(tolerance) } })}
-                /> von 255
+                /> {t("von 255", "of 255")}
               </div>
             {/if}
           </div>
 
-          <span class="label">Dann</span>
+          <span class="label">{t("Dann", "Then")}</span>
           <div class="stack">
             <Choice
-              label="Dann"
+              label={t("Dann", "Then")}
               value={item.reaction.type}
               options={[
-                { value: "click", label: "Stelle anklicken" },
-                { value: "run", label: "Profil starten" },
+                { value: "click", label: t("Stelle anklicken", "Click the place") },
+                { value: "run", label: t("Profil starten", "Start a profile") },
               ]}
               onchange={(type) => chooseReaction(item, type)}
             />
             {#if item.reaction.type === "click"}
               <Choice
-                label="Maustaste"
+                label={t("Maustaste", "Mouse button")}
                 value={item.reaction.button}
-                options={BUTTONS}
+                options={buttons()}
                 onchange={(button) => change(item, { reaction: { type: "click", button } })}
               />
             {:else}
@@ -151,13 +152,13 @@
               {const known = $derived(app.list(kind).some((profile) => profile.id === id))}
               <select
                 class="input"
-                aria-label="Profil"
+                aria-label={t("Profil", "Profile")}
                 aria-invalid={!known}
                 value={known ? `${kind} ${id}` : ""}
                 onchange={(e) => chooseProfile(item, e.currentTarget.value)}
               >
-                <option value="" disabled>Profil auswählen</option>
-                {#each TARGETS as target (target.kind)}
+                <option value="" disabled>{t("Profil auswählen", "Choose a profile")}</option>
+                {#each targets as target (target.kind)}
                   {#if app.list(target.kind).length > 0}
                     <optgroup label={target.label}>
                       {#each app.list(target.kind) as profile (profile.id)}
@@ -169,20 +170,23 @@
               </select>
             {/if}
             <p class="hint">
-              Das passiert einmal je Erscheinen. Erst wenn es weg war und wiederkommt, geht es erneut los.
+              {t(
+                "Das passiert einmal je Erscheinen. Erst wenn es weg war und wiederkommt, geht es erneut los.",
+                "This happens once per appearance. It happens again only after it was gone and comes back.",
+              )}
             </p>
           </div>
 
-          <span class="label">Danach ruhen</span>
+          <span class="label">{t("Danach ruhen", "Rest afterwards")}</span>
           <TimeField
-            label="Danach ruhen"
+            label={t("Danach ruhen", "Rest afterwards")}
             value={item.cooldownMs}
             onchange={(cooldownMs) => change(item, { cooldownMs })}
           />
 
-          <span class="label">Nachsehen alle</span>
+          <span class="label">{t("Nachsehen alle", "Check every")}</span>
           <TimeField
-            label="Nachsehen alle"
+            label={t("Nachsehen alle", "Check every")}
             value={item.everyMs}
             min={50}
             max={60_000}
@@ -193,9 +197,12 @@
     {/key}
   {:else}
     <div class="empty">
-      <h2>Noch kein Auslöser</h2>
+      <h2>{t("Noch kein Auslöser", "No trigger yet")}</h2>
       <p class="hint">
-        Ein Auslöser beobachtet den Bildschirm und reagiert, sobald ein Bild oder eine Farbe erscheint.
+        {t(
+          "Ein Auslöser beobachtet den Bildschirm und reagiert, sobald ein Bild oder eine Farbe erscheint.",
+          "A trigger watches the screen and reacts as soon as an image or a color appears.",
+        )}
       </p>
     </div>
   {/if}

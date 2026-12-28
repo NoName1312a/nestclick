@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
   import { duration, stepText } from "../lib/format";
+  import { t } from "../lib/lang.svelte";
   import type { Action, Macro, Step } from "../lib/types";
   import Icon from "./Icon.svelte";
   import MacroRoll from "./MacroRoll.svelte";
@@ -10,20 +11,20 @@
 
   const MAX_UNDO = 60;
 
-  const NEW_STEPS: { label: string; action: Action }[] = [
-    { label: "Klick", action: { type: "click", button: "left", x: 0, y: 0, hold: 30 } },
-    { label: "Taste", action: { type: "key", key: "enter", hold: 30 } },
-    { label: "Taste drücken", action: { type: "keyDown", key: "shift" } },
-    { label: "Taste loslassen", action: { type: "keyUp", key: "shift" } },
-    { label: "Text schreiben", action: { type: "text", text: "" } },
-    { label: "Mausrad", action: { type: "scroll", dx: 0, dy: -1, x: 0, y: 0 } },
-    { label: "Maus setzen", action: { type: "move", x: 0, y: 0 } },
-    { label: "Auf Bild warten", action: { type: "waitImage", image: "", timeout: 10_000 } },
+  const newSteps: { label: string; action: Action }[] = $derived([
+    { label: t("Klick", "Click"), action: { type: "click", button: "left", x: 0, y: 0, hold: 30 } },
+    { label: t("Taste", "Key"), action: { type: "key", key: "enter", hold: 30 } },
+    { label: t("Taste drücken", "Press key"), action: { type: "keyDown", key: "shift" } },
+    { label: t("Taste loslassen", "Release key"), action: { type: "keyUp", key: "shift" } },
+    { label: t("Text schreiben", "Type text"), action: { type: "text", text: "" } },
+    { label: t("Mausrad", "Wheel"), action: { type: "scroll", dx: 0, dy: -1, x: 0, y: 0 } },
+    { label: t("Maus setzen", "Put mouse"), action: { type: "move", x: 0, y: 0 } },
+    { label: t("Auf Bild warten", "Wait for image"), action: { type: "waitImage", image: "", timeout: 10_000 } },
     {
-      label: "Bild anklicken",
+      label: t("Bild anklicken", "Click image"),
       action: { type: "clickImage", image: "", button: "left", timeout: 10_000 },
     },
-  ];
+  ]);
 
   let selected = $state<number | null>(null);
   let undo = $state.raw<Step[][]>([]);
@@ -31,7 +32,7 @@
   let list: HTMLOListElement;
 
   const steps = $derived(macro.steps);
-  const imageName = (id: string) => app.data.images.find((i) => i.id === id)?.name ?? "fehlt";
+  const imageName = (id: string) => app.data.images.find((i) => i.id === id)?.name ?? t("fehlt", "missing");
 
   function save() {
     app.save({ kind: "macro", item: macro });
@@ -121,24 +122,24 @@
   {/if}
 
   <div class="row tools">
-    <h2>{steps.length} {steps.length === 1 ? "Schritt" : "Schritte"}</h2>
+    <h2>{steps.length} {steps.length === 1 ? t("Schritt", "step") : t("Schritte", "steps")}</h2>
     <select
       class="input"
-      aria-label="Schritt einfügen"
+      aria-label={t("Schritt einfügen", "Insert step")}
       value=""
       onchange={(e) => {
-        const chosen = NEW_STEPS[Number(e.currentTarget.value)];
+        const chosen = newSteps[Number(e.currentTarget.value)];
         e.currentTarget.value = "";
         if (chosen) insert(chosen.action);
       }}
     >
-      <option value="" disabled>Schritt einfügen</option>
-      {#each NEW_STEPS as option, i (option.label)}<option value={i}>{option.label}</option>{/each}
+      <option value="" disabled>{t("Schritt einfügen", "Insert step")}</option>
+      {#each newSteps as option, i (option.label)}<option value={i}>{option.label}</option>{/each}
     </select>
     <button
       class="button quiet square"
-      title="Rückgängig (Strg + Z)"
-      aria-label="Rückgängig"
+      title={t("Rückgängig (Strg + Z)", "Undo (Ctrl + Z)")}
+      aria-label={t("Rückgängig", "Undo")}
       disabled={undo.length === 0}
       onclick={() => travel(true)}
     >
@@ -146,8 +147,8 @@
     </button>
     <button
       class="button quiet square"
-      title="Wiederherstellen (Strg + Y)"
-      aria-label="Wiederherstellen"
+      title={t("Wiederherstellen (Strg + Y)", "Redo (Ctrl + Y)")}
+      aria-label={t("Wiederherstellen", "Redo")}
       disabled={redo.length === 0}
       onclick={() => travel(false)}
     >
@@ -169,18 +170,33 @@
           />
           <div class="row actions">
             <button class="button" onclick={() => move(at, -1)} disabled={at === 0}>
-              <Icon name="up" /> Früher
+              <Icon name="up" /> {t("Früher", "Earlier")}
             </button>
             <button class="button" onclick={() => move(at, 1)} disabled={at === steps.length - 1}>
-              <Icon name="down" /> Später
+              <Icon name="down" /> {t("Später", "Later")}
             </button>
-            <button class="button" onclick={() => duplicate(at)}><Icon name="copy" /> Verdoppeln</button>
-            <button class="button" onclick={() => remove(at)}><Icon name="trash" /> Entfernen</button>
+            <button class="button" onclick={() => duplicate(at)}><Icon name="copy" /> 
+              {t(
+                "Verdoppeln",
+                "Duplicate",
+              )}
+            </button>
+            <button class="button" onclick={() => remove(at)}><Icon name="trash" /> 
+              {t(
+                "Entfernen",
+                "Remove",
+              )}
+            </button>
           </div>
         {/if}
       </li>
     {:else}
-      <li class="hint none">Nimm etwas auf oder füge den ersten Schritt ein.</li>
+      <li class="hint none">
+        {t(
+          "Nimm etwas auf oder füge den ersten Schritt ein.",
+          "Record something or insert the first step.",
+        )}
+      </li>
     {/each}
   </ol>
 </section>

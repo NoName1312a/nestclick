@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::lang::{tr, Language};
+
 pub const MIN_INTERVAL_MS: f64 = 1.0;
 pub const MAX_INTERVAL_MS: f64 = 3_600_000.0;
 
@@ -39,7 +41,12 @@ impl TryFrom<String> for Rgb {
     type Error = String;
 
     fn try_from(text: String) -> Result<Self, String> {
-        let wrong = || format!("„{text}“ ist keine Farbe. Richtig ist zum Beispiel #ff8800.");
+        let wrong = || {
+            tr!(
+                "„{text}“ ist keine Farbe. Richtig ist zum Beispiel #ff8800.",
+                "“{text}” is not a color. A correct one is #ff8800, for example."
+            )
+        };
         let hex = text.strip_prefix('#').ok_or_else(wrong)?;
         if hex.len() != 6 {
             return Err(wrong());
@@ -88,7 +95,7 @@ impl Default for Clicker {
     fn default() -> Self {
         Clicker {
             id: String::new(),
-            name: "Klicker".into(),
+            name: String::new(),
             hotkey: None,
             interval_ms: 100.0,
             interval_max_ms: None,
@@ -117,7 +124,7 @@ impl Default for Macro {
     fn default() -> Self {
         Macro {
             id: String::new(),
-            name: "Makro".into(),
+            name: String::new(),
             hotkey: None,
             steps: Vec::new(),
             speed: 1.0,
@@ -184,7 +191,7 @@ impl Default for Image {
     fn default() -> Self {
         Image {
             id: String::new(),
-            name: "Bild".into(),
+            name: String::new(),
             width: 0,
             height: 0,
             tolerance: 20,
@@ -225,7 +232,7 @@ impl Default for Trigger {
     fn default() -> Self {
         Trigger {
             id: String::new(),
-            name: "Auslöser".into(),
+            name: String::new(),
             hotkey: None,
             watch: Watch::Image { image: String::new() },
             reaction: Reaction::Click { button: Button::Left },
@@ -248,6 +255,7 @@ pub enum Kind {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
+    pub language: Language,
     /// "system", "light" or "dark".
     pub theme: String,
     pub close_to_tray: bool,
@@ -260,6 +268,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
+            language: Language::System,
             theme: "system".into(),
             close_to_tray: true,
             record_hotkey: Some("f7".into()),

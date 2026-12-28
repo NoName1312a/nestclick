@@ -1,5 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
 import { api } from "./api";
+import { lang, t, type Language } from "./lang.svelte";
 import type { Data, Entry, Kind, LogLine, Macro, Settings, Status, Step } from "./types";
 
 export type Page = Kind | "image" | "settings";
@@ -56,6 +57,7 @@ class App {
     images: [],
     triggers: [],
     settings: {
+      language: "system",
       theme: "system",
       closeToTray: true,
       recordHotkey: null,
@@ -72,6 +74,7 @@ class App {
 
   #pending = new Map<string, { entry: Entry; timer: number }>();
   #nextNotice = 0;
+  #systemLanguage: Language = "de";
 
   async init() {
     await Promise.all([
@@ -87,9 +90,16 @@ class App {
         this.#show(e.payload);
       }),
     ]);
-    const [data, status] = await api.load();
+    const [data, status, systemLanguage] = await api.load();
+    this.#systemLanguage = systemLanguage;
     this.data = { ...data, macros: data.macros.map((macro) => new LiveMacro(macro)) };
     this.status = status;
+    this.#speak();
+  }
+
+  #speak() {
+    const { language } = this.data.settings;
+    lang.current = language === "system" ? this.#systemLanguage : language;
   }
 
   #show(entry: Entry) {
@@ -165,6 +175,7 @@ class App {
 
   saveSettings(change: Partial<Settings>) {
     Object.assign(this.data.settings, change);
+    this.#speak();
     return this.attempt(() => api.saveSettings($state.snapshot(this.data.settings)));
   }
 
@@ -172,15 +183,15 @@ class App {
   hotkeyClash(hotkey: string, own: string): string | null {
     const { settings } = this.data;
     const users: [string, string | null, string][] = [
-      ["record", settings.recordHotkey, "Aufnahme"],
-      ["pause", settings.pauseHotkey, "Pause"],
-      ["panic", settings.panicHotkey, "Not-Stopp"],
-      ["capture", settings.captureHotkey, "Bild aufnehmen"],
+      ["record", settings.recordHotkey, t("Aufnahme", "Recording")],
+      ["pause", settings.pauseHotkey, t("Pause", "Pause")],
+      ["panic", settings.panicHotkey, t("Not-Stopp", "Emergency stop")],
+      ["capture", settings.captureHotkey, t("Bild aufnehmen", "Capture image")],
       ...(["clicker", "macro", "script", "trigger"] as const).flatMap((kind) =>
         this.list(kind).map((item): [string, string | null, string] => [
           item.id,
           item.hotkey,
-          `„${item.name}“`,
+          t(`„${item.name}“`, `“${item.name}”`),
         ]),
       ),
     ];

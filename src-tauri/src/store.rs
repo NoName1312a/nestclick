@@ -4,6 +4,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use crate::lang::tr;
 use crate::model::{Data, Entry, Kind};
 
 pub struct Store {
@@ -15,29 +16,44 @@ impl Store {
     /// Opens the folder. A file that cannot be read is put aside and not overwritten; the message
     /// says so.
     pub fn open(folder: &Path) -> Result<(Store, Option<String>), String> {
-        fs::create_dir_all(folder.join("images"))
-            .map_err(|e| format!("Der Ordner {} lässt sich nicht anlegen: {e}", folder.display()))?;
+        fs::create_dir_all(folder.join("images")).map_err(|e| {
+            tr!(
+                "Der Ordner {} lässt sich nicht anlegen: {e}",
+                "The folder {} cannot be created: {e}",
+                folder.display()
+            )
+        })?;
         let path = folder.join("daten.json");
         let mut notice = None;
         let data = match fs::read(&path) {
             Ok(text) => serde_json::from_slice(&text).unwrap_or_else(|e| {
                 let aside = folder.join("daten.defekt.json");
                 let _ = fs::rename(&path, &aside);
-                notice = Some(format!(
+                notice = Some(tr!(
                     "Die gespeicherten Profile waren nicht lesbar ({e}). Die Datei liegt jetzt als \
-                     daten.defekt.json im selben Ordner."
+                     daten.defekt.json im selben Ordner.",
+                    "The saved profiles could not be read ({e}). The file is now called \
+                     daten.defekt.json in the same folder."
                 ));
                 first_start()
             }),
             Err(e) if e.kind() == ErrorKind::NotFound => first_start(),
             // Starting empty here would overwrite the profiles with the next change.
-            Err(e) => return Err(format!("{} lässt sich nicht lesen: {e}", path.display())),
+            Err(e) => {
+                return Err(tr!(
+                    "{} lässt sich nicht lesen: {e}",
+                    "{} cannot be read: {e}",
+                    path.display()
+                ))
+            }
         };
         Ok((Store { folder: folder.to_path_buf(), data }, notice))
     }
 
     pub fn save(&self) -> Result<(), String> {
-        let failed = |e: std::io::Error| format!("Speichern hat nicht geklappt: {e}");
+        let failed = |e: std::io::Error| {
+            tr!("Speichern hat nicht geklappt: {e}", "Saving did not work: {e}")
+        };
         let text = serde_json::to_string(&self.data).expect("the data is plain");
         // Written next to it first, so a crash never leaves half a file.
         let draft = self.folder.join("daten.json.neu");
@@ -48,7 +64,7 @@ impl Store {
     pub fn image_path(&self, id: &str) -> Result<PathBuf, String> {
         // The id becomes a file name and comes from the window.
         if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
-            return Err("Diese Bildkennung ist ungültig.".into());
+            return Err(tr!("Diese Bildkennung ist ungültig.", "This image id is not valid."));
         }
         Ok(self.folder.join("images").join(format!("{id}.png")))
     }
@@ -94,7 +110,7 @@ impl Store {
 fn first_start() -> Data {
     let clicker = crate::model::Clicker {
         id: new_id(),
-        name: "Klicker 1".into(),
+        name: tr!("Klicker 1", "Clicker 1"),
         hotkey: Some("f6".into()),
         ..Default::default()
     };
