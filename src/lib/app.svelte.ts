@@ -60,6 +60,7 @@ class App {
       language: "system",
       theme: "dark",
       closeToTray: true,
+      asAdmin: false,
       recordHotkey: null,
       pauseHotkey: null,
       panicHotkey: null,
@@ -71,6 +72,10 @@ class App {
   selected = $state<Partial<Record<Entry["kind"], string>>>({});
   logs = $state<Record<string, LogLine[]>>({});
   notices = $state<Notice[]>([]);
+  /** Whether Klickwerk runs as administrator right now. */
+  admin = $state(false);
+  /** The new entry that is waiting for its name. */
+  unnamed: string | null = null;
 
   #pending = new Map<string, { entry: Entry; timer: number }>();
   #nextNotice = 0;
@@ -90,10 +95,11 @@ class App {
         this.#show(e.payload);
       }),
     ]);
-    const [data, status, systemLanguage] = await api.load();
+    const [data, status, systemLanguage, admin] = await api.load();
     this.#systemLanguage = systemLanguage;
     this.data = { ...data, macros: data.macros.map((macro) => new LiveMacro(macro)) };
     this.status = status;
+    this.admin = admin;
     this.#speak();
   }
 
@@ -105,6 +111,7 @@ class App {
   #show(entry: Entry) {
     const { kind, item } = entry;
     this.list(kind).push((kind === "macro" ? new LiveMacro(item) : item) as never);
+    this.unnamed = item.id;
     this.open(kind, item.id);
   }
 

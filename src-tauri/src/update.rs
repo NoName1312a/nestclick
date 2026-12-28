@@ -12,6 +12,7 @@ use windows_sys::Win32::Security::Cryptography::{BCryptHash, BCRYPT_SHA256_ALG_H
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
+use crate::admin;
 use crate::lang::{t, tr};
 
 const PAGE: &str = "https://github.com/NoName1312a/klickwerk/releases/latest";
@@ -156,6 +157,14 @@ pub fn clean_up(exe: &Path) -> bool {
 
 /// Opens the download page in the browser.
 pub fn open_page() {
+    // As administrator this goes through the desktop, so the browser does not get the rights too.
+    if admin::is_admin() {
+        if let Some(windows) = std::env::var_os("SystemRoot") {
+            let explorer = PathBuf::from(windows).join("explorer.exe");
+            let _ = std::process::Command::new(explorer).arg(PAGE).spawn();
+        }
+        return;
+    }
     let (open, page) = (wide("open"), wide(PAGE));
     unsafe {
         ShellExecuteW(null_mut(), open.as_ptr(), page.as_ptr(), null(), null(), SW_SHOWNORMAL);

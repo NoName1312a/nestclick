@@ -8,6 +8,7 @@
     script: "M7 5l-4 5 4 5M13 5l4 5-4 5",
     settings: "M3 6h8M15 6h2M3 14h2M9 14h8M11 4v4M5 12v4",
     plus: "M10 4v12M4 10h12",
+    edit: "M4 16l1-4 8.5-8.5 3 3L8 15z",
     copy: "M7 7h9v9H7zM4 13V4h9",
     trash: "M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10",
     undo: "M7 5L4 8l3 3M4 8h8a4 4 0 010 8H8",

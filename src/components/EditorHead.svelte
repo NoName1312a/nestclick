@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/lang.svelte";
   import type { Entry, Kind } from "../lib/types";
@@ -16,35 +17,59 @@
   const job = $derived(kind ? app.job(kind, item.id) : undefined);
 
   let confirming = $state(false);
+  let field = $state<HTMLInputElement>();
+
+  // Something new starts with its name: the suggestion is selected, so typing replaces it.
+  onMount(() => {
+    if (app.unnamed !== item.id) return;
+    app.unnamed = null;
+    field?.select();
+  });
 
   const save = () => app.save(entry);
 </script>
 
 <header>
   <div class="title">
-    <input class="name" aria-label="Name" maxlength="60" bind:value={item.name} oninput={save} />
+    <input
+      class="name"
+      aria-label="Name"
+      maxlength="60"
+      bind:this={field}
+      bind:value={item.name}
+      oninput={save}
+      onkeydown={(e) => e.key === "Enter" && !e.isComposing && field?.blur()}
+    />
     {#if confirming}
       <button class="button danger" onclick={() => app.remove(entry.kind, item.id)}>
         {t(`„${item.name}“ löschen`, `Delete “${item.name}”`)}
       </button>
       <button class="button" onclick={() => (confirming = false)}>{t("Behalten", "Keep")}</button>
     {:else}
+      <button
+        class="button quiet square"
+        title={t("Umbenennen", "Rename")}
+        aria-label={t("Umbenennen", "Rename")}
+        onclick={() => field?.select()}
+      >
+        <Icon name="edit" />
+      </button>
       {#if onduplicate}
-        <button class="button quiet square" title=
-          {t(
-            "Kopie anlegen",
-            "Make a copy",
-          )}
-         aria-label={t("Kopie anlegen", "Make a copy")} onclick={onduplicate}>
+        <button
+          class="button quiet square"
+          title={t("Kopie anlegen", "Make a copy")}
+          aria-label={t("Kopie anlegen", "Make a copy")}
+          onclick={onduplicate}
+        >
           <Icon name="copy" />
         </button>
       {/if}
-      <button class="button quiet square" title=
-        {t(
-          "Löschen",
-          "Delete",
-        )}
-       aria-label={t("Löschen", "Delete")} onclick={() => (confirming = true)}>
+      <button
+        class="button quiet square"
+        title={t("Löschen", "Delete")}
+        aria-label={t("Löschen", "Delete")}
+        onclick={() => (confirming = true)}
+      >
         <Icon name="trash" />
       </button>
     {/if}

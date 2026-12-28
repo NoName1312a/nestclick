@@ -86,7 +86,9 @@ These are the defaults; you can change them in the app:
 
 - **Online games:** many forbid automated clicks and ban accounts for them. Klickwerk does not hide from
   such checks and never will. Read the rules first.
-- **Programs running as administrator** only accept clicks if Klickwerk runs as administrator too.
+- **Programs running as administrator** only accept clicks and hotkeys if Klickwerk runs as
+  administrator too. You can set that in the settings under "Starting". Windows then asks at every start.
+  Switch it on only if you need it: macros and scripts then have the same rights.
 - **Exclusive fullscreen** often gives the image search nothing but a black picture. Borderless window
   mode helps.
 - **Passwords** do not belong in a macro. Recorded keys are stored in readable form.

@@ -87,8 +87,10 @@ So sind sie am Anfang belegt, ändern kannst du sie in der App:
 
 - **Online-Spiele:** Viele verbieten automatische Klicks und sperren dafür Konten. Klickwerk verbirgt
   sich nicht vor solchen Prüfungen, und das bleibt so. Schau vorher in die Regeln.
-- **Programme mit Administratorrechten** nehmen Klicks nur an, wenn auch Klickwerk als Administrator
-  läuft.
+- **Programme mit Administratorrechten** nehmen Klicks und Hotkeys nur an, wenn auch Klickwerk als
+  Administrator läuft. Das stellst du in den Einstellungen unter „Programmstart“ ein. Windows fragt dann
+  bei jedem Start nach. Schalte es nur ein, wenn du es brauchst: Makros und Skripte haben dann dieselben
+  Rechte.
 - **Exklusives Vollbild** liefert der Bildsuche oft nur ein schwarzes Bild. Randloses Fenster hilft.
 - **Passwörter** gehören nicht in ein Makro. Aufgenommene Tasten werden lesbar gespeichert.
 

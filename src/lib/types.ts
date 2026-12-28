@@ -76,6 +76,7 @@ export type Settings = {
   language: "system" | "de" | "en";
   theme: "system" | "light" | "dark";
   closeToTray: boolean;
+  asAdmin: boolean;
   recordHotkey: string | null;
   pauseHotkey: string | null;
   panicHotkey: string | null;

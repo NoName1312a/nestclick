@@ -2,10 +2,16 @@
   import Choice from "../components/Choice.svelte";
   import HotkeyField from "../components/HotkeyField.svelte";
   import UpdateField from "../components/UpdateField.svelte";
+  import { api } from "../lib/api";
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/lang.svelte";
 
   const settings = $derived(app.data.settings);
+
+  async function restart() {
+    await app.flush();
+    await app.attempt(api.restartAsAdmin);
+  }
 </script>
 
 <div class="page">
@@ -99,6 +105,41 @@
       </p>
     </div>
 
+    <span class="label">{t("Programmstart", "Starting")}</span>
+    <div class="stack">
+      <Choice
+        label={t("Klickwerk starten", "Start Klickwerk")}
+        value={settings.asAdmin}
+        options={[
+          { value: false, label: "Normal" },
+          { value: true, label: t("Als Administrator", "As administrator") },
+        ]}
+        onchange={(asAdmin) => app.saveSettings({ asAdmin })}
+      />
+      {#if settings.asAdmin && !app.admin}
+        <div class="row">
+          <button class="button main" onclick={restart}>
+            {t("Jetzt als Administrator neu starten", "Restart as administrator now")}
+          </button>
+        </div>
+      {/if}
+      <p class="hint" role="status">
+        {#if app.admin && settings.asAdmin}
+          {t("Klickwerk läuft gerade als Administrator.", "Klickwerk is running as administrator.")}
+        {:else if app.admin}
+          {t(
+            "Klickwerk läuft als Administrator, bis du es beendest.",
+            "Klickwerk runs as administrator until you quit it.",
+          )}
+        {:else}
+          {t(
+            "In Programmen mit Administratorrechten kommen Klicks und Hotkeys nur an, wenn auch Klickwerk diese Rechte hat. Windows fragt dann bei jedem Start nach.",
+            "In programs with administrator rights, clicks and hotkeys only work if Klickwerk has these rights too. Windows then asks at every start.",
+          )}
+        {/if}
+      </p>
+    </div>
+
     <span class="label">Updates</span>
     <div class="stack">
       <UpdateField />
@@ -106,12 +147,6 @@
 
     <span class="label">{t("Gut zu wissen", "Good to know")}</span>
     <div class="stack hint">
-      <p>
-        {t(
-          "Programme mit Administratorrechten nehmen Klicks nur an, wenn auch Klickwerk als Administrator läuft.",
-          "Programs running as administrator only accept clicks if Klickwerk runs as administrator too.",
-        )}
-      </p>
       <p>
         {t(
           "Manche Spiele verbieten automatische Klicks und sperren dafür Konten. Klickwerk verbirgt sich nicht vor solchen Prüfungen.",

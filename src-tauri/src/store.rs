@@ -50,6 +50,13 @@ impl Store {
         Ok((Store { folder: folder.to_path_buf(), data }, notice))
     }
 
+    /// Read on its own, because it is needed before anything else is set up.
+    pub fn wants_admin(folder: &Path) -> bool {
+        let data = fs::read(folder.join("daten.json")).ok();
+        data.and_then(|text| serde_json::from_slice::<Data>(&text).ok())
+            .is_some_and(|data| data.settings.as_admin)
+    }
+
     pub fn save(&self) -> Result<(), String> {
         let failed = |e: std::io::Error| {
             tr!("Speichern hat nicht geklappt: {e}", "Saving did not work: {e}")

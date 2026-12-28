@@ -56,6 +56,7 @@ Anti-Cheat umgehen. Simulierte Eingaben sind als solche erkennbar, und das bleib
 | `core.rs` | Läufe starten und stoppen, Aufnahme, Bildsuche, Status melden |
 | `screen.rs` | Bildschirm lesen, Bild suchen |
 | `overlay.rs` | Bereich, Punkt oder Farbe auf dem eingefrorenen Bildschirm wählen |
+| `admin.rs` | Start als Administrator und die Übergabe an den Prozess mit den Rechten |
 | `update.rs` | Neue Version bei GitHub finden und die eigene Datei austauschen |
 
 Entscheidungen:
@@ -64,6 +65,10 @@ Entscheidungen:
   Übersetzung, und man sieht beim Lesen, was dort steht. Skriptbefehle sind in beiden Sprachen gleich.
 - Rot zeigt, was ausgewählt ist, Gelb, was gerade läuft. Der Startknopf ist weiß, damit der Not-Stopp
   der einzige große rote Knopf bleibt.
+- Als Administrator startet Klickwerk nur, wenn es so eingestellt ist, und immer mit der Nachfrage von
+  Windows. Eine Aufgabe in der Aufgabenplanung käme ohne aus, gäbe die Rechte aber jedem Programm, das
+  die `klickwerk.exe` austauscht. Wer ablehnt, bekommt Klickwerk mit normalen Rechten.
+- Ein neuer Eintrag beginnt mit seinem Namen: Der Vorschlag ist markiert, Tippen ersetzt ihn.
 - Ein Update holt die `klickwerk.exe` der neuesten Veröffentlichung. Windows überschreibt kein laufendes
   Programm, lässt es aber umbenennen: Die alte Datei heißt kurz `klickwerk.old.exe` und verschwindet
   beim nächsten Start. Jede Veröffentlichung braucht deshalb eine Datei namens `klickwerk.exe` und eine

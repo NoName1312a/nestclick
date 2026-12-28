@@ -259,6 +259,7 @@ pub struct Settings {
     /// "system", "light" or "dark".
     pub theme: String,
     pub close_to_tray: bool,
+    pub as_admin: bool,
     pub record_hotkey: Option<String>,
     pub pause_hotkey: Option<String>,
     pub panic_hotkey: Option<String>,
@@ -271,6 +272,7 @@ impl Default for Settings {
             language: Language::System,
             theme: "dark".into(),
             close_to_tray: true,
+            as_admin: false,
             record_hotkey: Some("f7".into()),
             pause_hotkey: Some("f9".into()),
             panic_hotkey: Some("f10".into()),

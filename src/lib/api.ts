@@ -3,7 +3,7 @@ import type { Language } from "./lang.svelte";
 import type { Data, Entry, Kind, Point, Problem, Rect, Settings, Status, TestResult } from "./types";
 
 export const api = {
-  load: () => invoke<[Data, Status, Language]>("load"),
+  load: () => invoke<[Data, Status, Language, boolean]>("load"),
   save: (entry: Entry) => invoke<void>("save", { entry }),
   saveSettings: (settings: Settings) => invoke<void>("save_settings", { settings }),
   remove: (kind: Kind, id: string) => invoke<void>("remove", { kind, id }),
@@ -26,4 +26,5 @@ export const api = {
   findUpdate: () => invoke<string | null>("find_update"),
   installUpdate: (version: string) => invoke<void>("install_update", { version }),
   openDownloadPage: () => invoke<void>("open_download_page"),
+  restartAsAdmin: () => invoke<void>("restart_as_admin"),
 };

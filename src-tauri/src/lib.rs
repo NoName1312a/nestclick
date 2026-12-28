@@ -1,3 +1,4 @@
+mod admin;
 mod clicker;
 mod core;
 mod hooks;
@@ -24,11 +25,13 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, Theme, WindowEvent, Wry};
 
+use crate::admin::Handover;
 use crate::core::{Core, Status, TestResult};
 use crate::lang::{t, tr, Language};
 use crate::model::{Data, Entry, Kind, Point, Rect, Rgb, Settings};
 use crate::overlay::Mode;
 use crate::script::Problem;
+use crate::store::Store;
 
 type Shared<'a> = State<'a, Arc<Core>>;
 
@@ -37,10 +40,13 @@ const ASK_FOR: Duration = Duration::from_secs(10);
 
 const TRAY: &str = "main";
 
+/// The error code if Klickwerk should run as administrator but could not.
+struct NotAdmin(u32);
+
 #[tauri::command]
-fn load(core: Shared) -> (Data, Status, Language) {
+fn load(core: Shared) -> (Data, Status, Language, bool) {
     let system = if lang::system_is_german() { Language::De } else { Language::En };
-    (core.data(), core.status(), system)
+    (core.data(), core.status(), system, admin::is_admin())
 }
 
 #[tauri::command]
@@ -176,6 +182,43 @@ fn open_download_page() {
     update::open_page();
 }
 
+/// Starts again with administrator rights, once the user has allowed that to Windows.
+#[tauri::command(async)]
+fn restart_as_admin(app: AppHandle) -> Result<(), String> {
+    let folder = folder(&app).map_err(|e| e.to_string())?;
+    admin::start(&folder).map_err(admin::reason)?;
+    quit(&app);
+    Ok(())
+}
+
+/// Where the profiles are.
+fn folder(app: &AppHandle) -> tauri::Result<PathBuf> {
+    // Another folder for tests, so they never touch the real profiles.
+    let other = std::env::var_os("KLICKWERK_DATEN").map(PathBuf::from);
+    match Handover::read(std::env::args_os()).folder.or(other) {
+        Some(folder) => Ok(folder),
+        None => app.path().app_data_dir(),
+    }
+}
+
+/// Decides before there is a window whether this process goes on. If not, another one does.
+fn goes_on(app: &AppHandle) -> bool {
+    if admin::is_admin() {
+        return true;
+    }
+    let Ok(folder) = folder(app) else { return true };
+    if !Store::wants_admin(&folder) || Handover::read(std::env::args_os()).happened() {
+        return true;
+    }
+    match admin::start(&folder) {
+        Ok(()) => false,
+        Err(error) => {
+            app.manage(NotAdmin(error));
+            true
+        }
+    }
+}
+
 /// Windows draws the title bar; it should match the colors of the app.
 fn paint_title_bar(app: &AppHandle) {
     let theme = match app.state::<Arc<Core>>().data().settings.theme.as_str() {
@@ -241,24 +284,35 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 }
 
 pub fn run() {
-    tauri::Builder::default()
+    Handover::read(std::env::args_os()).wait_for_the_old_one();
+    let context = tauri::generate_context!();
+    let id = &context.config().identifier;
+    if !admin::is_admin() {
+        if admin::show_running(id) {
+            return;
+        }
+    } else if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        // The same folder with and without the rights at the same time makes WebView2 fail.
+        std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", PathBuf::from(local).join(id).join("admin"));
+    }
+    let app = tauri::Builder::default()
         // Otherwise the window reads raw keyboard input while it is in front, and Windows then
         // skips our keyboard hook: no hotkeys, not even the emergency stop.
         .device_event_filter(tauri::DeviceEventFilter::Always)
         // Must come first: a second start only shows the window of the first.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show_window(app)))
         .setup(|app| {
-            // Another folder for tests, so they never touch the real profiles.
-            let folder = match std::env::var_os("KLICKWERK_DATEN") {
-                Some(folder) => PathBuf::from(folder),
-                None => app.path().app_data_dir()?,
-            };
-            let (core, notice) = Core::open(&folder)?;
+            let (core, notice) = Core::open(&folder(app.handle())?)?;
             let window = app.get_webview_window("main").expect("tauri.conf.json defines it");
             core.connect(app.handle().clone(), window.hwnd()?.0 as usize);
             app.manage(core.clone());
             build_tray(app)?;
             paint_title_bar(app.handle());
+            if admin::is_admin() {
+                let handle = app.handle().clone();
+                admin::listen(&app.config().identifier, move || show_window(&handle));
+            }
+            let refused = app.try_state::<NotAdmin>().map(|error| admin::reason(error.0));
             let updated = std::env::current_exe().is_ok_and(|exe| update::clean_up(&exe));
             let version = &app.package_info().version;
             let news = updated.then(|| {
@@ -267,11 +321,11 @@ pub fn run() {
                     "Klickwerk is now on version {version}."
                 )
             });
-            if notice.is_some() || news.is_some() {
+            if notice.is_some() || refused.is_some() || news.is_some() {
                 // The window needs a moment before it listens.
                 std::thread::spawn(move || {
                     std::thread::sleep(Duration::from_secs(2));
-                    for (text, error) in [(notice, true), (news, false)] {
+                    for (text, error) in [(notice, true), (refused, false), (news, false)] {
                         if let Some(text) = text {
                             core.notice(text, error);
                         }
@@ -313,8 +367,12 @@ pub fn run() {
             check_script,
             find_update,
             install_update,
-            open_download_page
+            open_download_page,
+            restart_as_admin
         ])
-        .run(tauri::generate_context!())
+        .build(context)
         .expect("Klickwerk could not start");
+    if goes_on(app.handle()) {
+        app.run(|_, _| {});
+    }
 }
