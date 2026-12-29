@@ -1,9 +1,9 @@
 import { listen } from "@tauri-apps/api/event";
 import { api } from "./api";
 import { lang, t, type Language } from "./lang.svelte";
-import type { Data, Entry, Kind, LogLine, Macro, Settings, Status, Step } from "./types";
+import type { ClickTestData, Data, Entry, Kind, LogLine, Macro, Settings, Status, Step } from "./types";
 
-export type Page = Kind | "image" | "settings";
+export type Page = Kind | "image" | "clicktest" | "settings";
 type Notice = { id: number; text: string; error: boolean };
 
 const LISTS = {
@@ -58,6 +58,7 @@ class App {
     afks: [],
     images: [],
     triggers: [],
+    clickTest: { seconds: 5, bests: {} },
     settings: {
       language: "system",
       theme: "dark",
@@ -189,6 +190,11 @@ class App {
     Object.assign(this.data.settings, change);
     this.#speak();
     return this.attempt(() => api.saveSettings($state.snapshot(this.data.settings)));
+  }
+
+  saveClickTest(change: Partial<ClickTestData>) {
+    Object.assign(this.data.clickTest, change);
+    return this.attempt(() => api.saveClickTest($state.snapshot(this.data.clickTest)));
   }
 
   /** Who else uses this hotkey. */

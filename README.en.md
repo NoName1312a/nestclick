@@ -58,6 +58,13 @@ end
 
 ![Anti-AFK with key and interval](docs/bilder/en/anti-afk.png)
 
+**Click test**
+- Shows how many clicks per second you manage yourself, in 1, 5, 10, 30 or 60 seconds
+- Every click punches a hole into the sheet, so you see whether you click evenly or slow down
+- Remembers your best for each duration. If NestClick clicks along, the attempt does not count
+
+![Click test with a result and the punched sheet](docs/bilder/en/klick-test.png)
+
 **Staying in control**
 - A hotkey for every profile, mouse buttons included
 - The emergency stop ends everything at once and releases held keys

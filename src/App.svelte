@@ -7,6 +7,7 @@
   import { update } from "./lib/update.svelte";
   import AfkPage from "./pages/AfkPage.svelte";
   import ClickerPage from "./pages/ClickerPage.svelte";
+  import ClickTestPage from "./pages/ClickTestPage.svelte";
   import ImagePage from "./pages/ImagePage.svelte";
   import MacroPage from "./pages/MacroPage.svelte";
   import ScriptPage from "./pages/ScriptPage.svelte";
@@ -23,6 +24,7 @@
         { page: "macro", label: t("Makros", "Macros") },
         { page: "script", label: t("Skripte", "Scripts") },
         { page: "afk", label: "Anti-AFK" },
+        { page: "clicktest", label: t("Klick-Test", "Click test") },
       ],
     },
     {
@@ -83,6 +85,8 @@
       <ScriptPage />
     {:else if app.page === "afk"}
       <AfkPage />
+    {:else if app.page === "clicktest"}
+      <ClickTestPage />
     {:else}
       <SettingsPage />
     {/if}

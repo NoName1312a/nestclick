@@ -193,6 +193,25 @@ mod tests {
     }
 
     #[test]
+    fn the_click_test_keeps_its_bests() {
+        let folder = Folder::new();
+        fs::create_dir_all(&folder.0).unwrap();
+        // A file from before 0.7.
+        fs::write(folder.0.join("daten.json"), r#"{"settings":{"theme":"light"}}"#).unwrap();
+        let (mut store, notice) = Store::open(&folder.0).unwrap();
+        assert_eq!((notice, store.data.click_test.seconds), (None, 5));
+
+        let json = r#"{"seconds":10,"bests":{"5":42,"10":80}}"#;
+        store.data.click_test = serde_json::from_str(json).unwrap();
+        store.save().unwrap();
+        let again = Store::open(&folder.0).unwrap().0.data;
+        assert_eq!(again.click_test, store.data.click_test);
+        assert_eq!(again.click_test.bests[&10], 80);
+        assert_eq!(serde_json::to_string(&again.click_test).unwrap(), json);
+        assert_eq!(again.settings.theme, "light");
+    }
+
+    #[test]
     fn a_broken_file_is_kept_aside() {
         let folder = Folder::new();
         fs::create_dir_all(&folder.0).unwrap();

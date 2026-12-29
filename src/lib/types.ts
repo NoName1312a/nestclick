@@ -91,6 +91,13 @@ export type Settings = {
   captureHotkey: string | null;
 };
 
+/** The test of the user's own click speed. */
+export type ClickTestData = {
+  seconds: number;
+  /** The most clicks so far, for each length in seconds. */
+  bests: Record<number, number>;
+};
+
 export type Data = {
   clickers: Clicker[];
   macros: Macro[];
@@ -98,6 +105,7 @@ export type Data = {
   afks: Afk[];
   images: Picture[];
   triggers: Trigger[];
+  clickTest: ClickTestData;
   settings: Settings;
 };
 

@@ -1,5 +1,7 @@
 //! Everything the app stores. The same shapes go to the window (`src/lib/types.ts`).
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::lang::{tr, Language};
@@ -307,6 +309,22 @@ impl Default for Settings {
     }
 }
 
+/// The test of the user's own click speed.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ClickTest {
+    /// How long a test takes.
+    pub seconds: u32,
+    /// The most clicks so far, for each length in seconds.
+    pub bests: BTreeMap<u32, u32>,
+}
+
+impl Default for ClickTest {
+    fn default() -> Self {
+        ClickTest { seconds: 5, bests: BTreeMap::new() }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Data {
@@ -316,6 +334,7 @@ pub struct Data {
     pub afks: Vec<Afk>,
     pub images: Vec<Image>,
     pub triggers: Vec<Trigger>,
+    pub click_test: ClickTest,
     pub settings: Settings,
 }
 

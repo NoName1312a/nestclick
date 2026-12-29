@@ -29,7 +29,7 @@ use tauri::{AppHandle, Emitter, Manager, State, Theme, WindowEvent, Wry};
 use crate::admin::Handover;
 use crate::core::{Core, Status, TestResult};
 use crate::lang::{t, tr, Language};
-use crate::model::{Data, Entry, Kind, Point, Rect, Rgb, Settings};
+use crate::model::{ClickTest, Data, Entry, Kind, Point, Rect, Rgb, Settings};
 use crate::overlay::Mode;
 use crate::script::Problem;
 use crate::store::Store;
@@ -70,6 +70,11 @@ fn save_settings(app: AppHandle, core: Shared, settings: Settings) -> Result<(),
     }
     paint_title_bar(&app);
     Ok(())
+}
+
+#[tauri::command]
+fn save_click_test(core: Shared, click_test: ClickTest) -> Result<(), String> {
+    core.save_click_test(click_test)
 }
 
 #[tauri::command]
@@ -383,6 +388,7 @@ pub fn run() {
             load,
             save,
             save_settings,
+            save_click_test,
             remove,
             remove_image,
             start,

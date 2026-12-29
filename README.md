@@ -58,6 +58,13 @@ end
 
 ![Anti-AFK mit Taste und Abstand](docs/bilder/anti-afk.png)
 
+**Klick-Test**
+- Zeigt, wie viele Klicks pro Sekunde du selbst schaffst, in 1, 5, 10, 30 oder 60 Sekunden
+- Jeder Klick stanzt ein Loch ins Blatt. So siehst du, ob du gleichmäßig klickst oder langsamer wirst
+- Merkt sich deinen Bestwert für jede Dauer. Klickt NestClick selbst mit, zählt der Versuch nicht
+
+![Klick-Test mit Ergebnis und gestanztem Blatt](docs/bilder/klick-test.png)
+
 **Alles im Griff**
 - Eigene Hotkeys für jedes Profil, auch auf Maustasten
 - Not-Stopp beendet sofort alles und lässt gehaltene Tasten los

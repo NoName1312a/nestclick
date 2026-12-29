@@ -21,7 +21,7 @@ use crate::hooks::{self, Target};
 use crate::keys::Hotkey;
 use crate::lang::{self, t, tr};
 use crate::model::{
-    Data, Entry, Image, Kind, Macro, Point, Reaction, Rect, Rgb, Settings, Step, Watch,
+    ClickTest, Data, Entry, Image, Kind, Macro, Point, Reaction, Rect, Rgb, Settings, Step, Watch,
 };
 use crate::overlay::{self, Mode};
 use crate::recorder::{Raw, Recorder};
@@ -224,6 +224,12 @@ impl Core {
         }
         self.bind();
         Ok(())
+    }
+
+    pub fn save_click_test(&self, click_test: ClickTest) -> Result<(), String> {
+        let mut store = self.store.lock().unwrap();
+        store.data.click_test = click_test;
+        store.save()
     }
 
     pub fn remove(&self, kind: Kind, id: &str) -> Result<(), String> {

@@ -1,6 +1,6 @@
 # NestClick: Entwurf
 
-Stand: 28.12.2026
+Stand: 29.12.2026
 
 ## Wofür
 
@@ -27,6 +27,7 @@ sind eigenständig.
 Seit 0.2 gibt es die App auch auf Englisch, seit 0.3 mit Updates auf Knopfdruck. 0.5 brachte
 Anti-AFK und eine Navigation in Gruppen: Tools, Bildschirm und die Einstellungen. Mit 0.6 wurde aus
 Klickwerk NestClick, ein Teil von GameNest: neuer Name, Sechseck-Logo und die GameNest-Schriften.
+0.7 brachte den Klick-Test für das eigene Klicktempo.
 
 Später: Controller, App-Profile, Textkürzel, Linux/SteamOS, Installer mit Signatur, weitere Sprachen.
 
@@ -72,6 +73,11 @@ Entscheidungen:
   die `nestclick.exe` austauscht. Wer ablehnt, bekommt NestClick mit normalen Rechten.
 - Anti-AFK drückt eine Taste in festem Abstand und tut nicht so, als wäre es ein Mensch. Solange das
   eigene Fenster vorn ist, wartet es: Dort würde die Leertaste den Stoppknopf drücken.
+- Der Klick-Test misst im Fenster (`src/lib/clicktest.svelte.ts`), denn dort kommen nur Klicks auf das
+  Feld an. Es zählt, wann ein Klick im Fenster ankam, nicht wann er verarbeitet wird. Der erste Klick
+  startet die Zeit und zählt mit. Nach dem Ende klicken die meisten noch weiter: Erst nach einer halben
+  Sekunde Pause beginnt ein neuer Versuch.
+- Ein Bestwert ist die eigene Leistung. Hat NestClick während des Tests selbst geklickt, zählt er nicht.
 - Ein neuer Eintrag beginnt mit seinem Namen: Der Vorschlag ist markiert, Tippen ersetzt ihn.
 - Ein Update holt die `nestclick.exe` der neuesten Veröffentlichung. Windows überschreibt kein laufendes
   Programm, lässt es aber umbenennen: Die alte Datei heißt kurz `nestclick.old.exe` und verschwindet
@@ -92,7 +98,7 @@ Entscheidungen:
 ## Gestaltung
 
 Bild: die Notenrolle eines mechanischen Klaviers. Ein Makro ist eine Rolle mit gestanzten Löchern, und
-unten im Fenster läuft die Rolle live mit.
+unten im Fenster läuft die Rolle live mit. Im Klick-Test stanzt man selbst: eine Zeile je Sekunde.
 
 Logo und Schriften kommen von GameNest: das Sechseck, hier rot und mit Mauszeiger, dazu Bricolage
 Grotesque für Überschriften, Hanken Grotesk für Text und JetBrains Mono für Skripte. Schwarz und Rot
